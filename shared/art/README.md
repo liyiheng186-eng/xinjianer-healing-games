@@ -1,6 +1,6 @@
 # 心尖儿插画素材
 
-以下六张插画使用内置 imagegen 生成，已在本目录保存离线版本。首页通过相对路径引用图片，导出分享卡独立使用 Canvas 绘制。更换插画时保留相应文件名和长宽比即可。
+以下七张插画使用内置 imagegen 生成，已在本目录保存离线版本。首页通过相对路径引用图片，导出分享卡独立使用 Canvas 绘制。更换插画时保留相应文件名和长宽比即可。
 
 ## 湖畔头图 · `lake.jpg`
 
@@ -25,3 +25,7 @@ Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illust
 ## 停止内耗 · `05.png`
 
 Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 72% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: a single ball of loosely wound soft sage teal yarn to the left of center with a long untangled loose end flowing in a delicate single broad loop to the right; a tiny white chamomile flower with a golden center and a couple of soft green leaves poking out of the ball. A small warm golden butterfly hovers to the right above the loose end. Luminous, tender, simple.
+
+## 听见涟漪 · `06.png`
+
+Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 78% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: a luminous tender blush pink water lily with a tiny golden heart on a large round sage green lily pad to the left, one large sparkling translucent aqua water droplet suspended midair to the right just above three lovely concentric pale turquoise ripples on the surface of a pond, one small floating pink petal, a few tiny glinting splashes. A very simple isolated vignette on ivory paper, no horizon or full background.

@@ -1,7 +1,7 @@
 'use strict';
 
 // 每次发布清单内的内容变更都要递增版本。同域下的不同项目目录各用自己的缓存。
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'xinjianer:' + encodeURIComponent(SCOPE) + ':';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -13,6 +13,7 @@ const REQUIRED = [
   'games/03-worry-shredder/index.html',
   'games/04-boundary-theater/index.html',
   'games/05-mind-untangle/index.html',
+  'games/06-ripple-pond/index.html',
   'manifest.json',
   'shared/theme.css',
   'shared/core.js',
@@ -22,6 +23,7 @@ const REQUIRED = [
   'shared/art/03.png',
   'shared/art/04.png',
   'shared/art/05.png',
+  'shared/art/06.png',
   'shared/icons/icon-192.png',
   'shared/icons/icon-512.png',
   'shared/icons/apple-touch-icon.png'
@@ -36,6 +38,8 @@ self.addEventListener('install', event => {
     // 核心资源整批成功后才能启用新版。部分静态站点会排除 Markdown 说明。
     await cache.addAll(REQUIRED.map(fresh));
     await cache.add(fresh(ART_NOTES)).catch(() => {});
+    // 整批资源已就绪，已打开的游戏不强制刷新，下一次导航即可使用新版。
+    await self.skipWaiting();
   })());
 });
 

@@ -59,7 +59,7 @@
     }
     .collection-title svg { width:45px; color:var(--sage); }
     .collection-title svg:last-child { transform:scaleX(-1); }
-    .postcards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(12px,1.45vw,22px); }
+    .postcards { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px; }
     .postcard {
       --wash:#edf3ec; --color:#4d7561;
       display:flex; flex-direction:column; border:1px solid #eae4da; border-radius:22px;
@@ -78,10 +78,10 @@
       -webkit-mask-image:radial-gradient(ellipse 61% 60%,black 63%,transparent 94%);
       mask-image:radial-gradient(ellipse 61% 60%,black 63%,transparent 94%);
     }
-    .card-body { display:flex; flex-direction:column; flex:1; padding:10px clamp(14px,1.42vw,21px) 19px; }
+    .card-body { display:flex; flex-direction:column; flex:1; padding:10px 14px 18px; }
     .card-body h3 { font:700 clamp(19px,1.65vw,24px)/1.45 var(--serif); letter-spacing:.055em; }
-    .card-body p { color:#746c65; font-size:clamp(13px,1.01vw,15px); margin:5px 0 21px; text-wrap:pretty; }
-    .card-meta { display:flex; gap:clamp(6px,.73vw,12px); align-items:center; margin-top:auto; font-size:12px; }
+    .card-body p { color:#746c65; font-size:14px; margin:5px 0 21px; text-wrap:pretty; }
+    .card-meta { display:flex; gap:7px; align-items:center; margin-top:auto; font-size:12px; }
     .tag { background:var(--wash); color:var(--color); border-radius:30px; padding:3px 9px; font-weight:500; white-space:nowrap; }
     .duration { display:inline-flex; gap:4px; align-items:center; color:#7d756c; white-space:nowrap; }
     .enter-card {
@@ -107,14 +107,14 @@
       .painting { max-height:20vh; }
       .xj-foot { padding:25px 18px 20px; }
     }
-    @media (min-width:1051px) and (max-width:1200px) {
+    @media (min-width:1181px) and (max-width:1320px) {
       .xj-bar,.home { width:94%; }
       .card-body { padding-inline:13px; }
       .card-meta { gap:6px; }
       .tag { padding:3px 7px; }
       .enter-card { width:28px; height:28px; }
     }
-    @media(max-width:1050px) {
+    @media(max-width:1180px) {
       .postcards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
       .card-body { padding:12px 18px 18px; }
       .card-body h3 { font-size:22px; }
@@ -240,7 +240,7 @@
       card.querySelector('h3').textContent = item.title;
       card.querySelector('p').textContent = item.subtitle;
       card.querySelector('.tag').textContent = item.tag;
-      card.querySelector('.duration span').textContent = item.minutes+' 分钟';
+      card.querySelector('.duration span').textContent = item.minutes ? item.minutes+' 分钟' : '不限时';
       deck.append(card);
     });
     document.querySelector('#wander').addEventListener('click', () => {

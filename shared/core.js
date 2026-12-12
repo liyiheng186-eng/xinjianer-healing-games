@@ -4,12 +4,14 @@ const GAMES_REGISTRY = [
     path:'games/01-inkblot/index.html', art:'shared/art/01.png', color:'#716591', wash:'#efebf6' },
   { title:'情绪调色盘', subtitle:'调一杯此刻的心情', tag:'情绪觉察', minutes:2,
     path:'games/02-mood-palette/index.html', art:'shared/art/02.png', color:'#48786f', wash:'#e4f2ee' },
-  { title:'烦恼碎纸机', subtitle:'放下心事，收一封回信', tag:'压力释放', minutes:3,
+  { title:'烦恼碎纸机', subtitle:'撕掉烦恼，或收封回信', tag:'压力释放', minutes:3,
     path:'games/03-worry-shredder/index.html', art:'shared/art/03.png', color:'#aa6045', wash:'#fcebe1' },
   { title:'关系小剧场', subtitle:'看见你的安全感与边界', tag:'关系探索', minutes:4,
     path:'games/04-boundary-theater/index.html', art:'shared/art/04.png', color:'#96614b', wash:'#f8eadd' },
-  { title:'停止内耗', subtitle:'给绕圈的思绪松个绑', tag:'思维松绑', minutes:2,
-    path:'games/05-mind-untangle/index.html', art:'shared/art/05.png', color:'#4a7359', wash:'#e8f0e2' }
+  { title:'停止内耗', subtitle:'解开毛线，给念头松绑', tag:'思维松绑', minutes:2,
+    path:'games/05-mind-untangle/index.html', art:'shared/art/05.png', color:'#4a7359', wash:'#e8f0e2' },
+  { title:'听见涟漪', subtitle:'在荷叶间弹一曲湖水', tag:'自然音乐', minutes:null,
+    path:'games/06-ripple-pond/index.html', art:'shared/art/06.png', color:'#386f75', wash:'#def1f0' }
 ];
 
 (() => {

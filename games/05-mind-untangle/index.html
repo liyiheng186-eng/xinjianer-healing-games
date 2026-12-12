@@ -11,171 +11,242 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../../shared/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../../shared/icons/icon-192.png">
   <template id="app-manifest"><link rel="manifest" href="../../manifest.json"></template>
-  <title>停止内耗：思维松绑小测试 · 心尖儿</title>
+  <title>停止内耗：解毛线结 · 心尖儿</title>
   <link rel="stylesheet" href="../../shared/theme.css">
   <style>
-    .untangle { --lake:#496876; --mist:#edf2f3; }
-    .untangle h2,.untangle h3 { font-family:var(--serif); margin:0; }
-    .untangle h2 { font-size:clamp(23px,4vw,30px); letter-spacing:.035em; line-height:1.5; }
-    .untangle [tabindex="-1"]:focus { outline:none; }
-    .untangle p { overflow-wrap:anywhere; }
-    .untangle .actions { margin-top:24px; }
-    .intro,.pause,.waiting,.empty { text-align:center; }
-    .intro img {
-      display:block; width:min(340px,90%); max-height:30vh; object-fit:contain;
-      margin:-12px auto 6px; mix-blend-mode:multiply;
-      -webkit-mask-image:radial-gradient(ellipse closest-side,#000 74%,transparent 113%);
-      mask-image:radial-gradient(ellipse closest-side,#000 74%,transparent 113%);
+    .untangle { width:min(94%,610px); text-align:center; }
+    .untangle svg {
+      fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round;
+      stroke-linejoin:round; width:21px; height:21px;
     }
-    .intro p,.pause p,.empty p { color:var(--muted); font-size:15px; line-height:1.85; margin:12px auto 0; }
-    .intro .btn { padding-inline:42px; margin-top:24px; }
-    .intro h2 { font-size:clamp(20px,4.3vw,26px); }
-    .counter { display:flex; justify-content:space-between; align-items:center; color:var(--lake); font-size:14px; }
-    .counter strong { letter-spacing:.12em; }
-    .time { font-size:16px; font-variant-numeric:tabular-nums; display:inline-flex; align-items:center; gap:6px; }
-    .track { display:block; height:5px; margin:10px 0 27px; border-radius:8px; background:#e7eeee; overflow:hidden; }
-    .track span { display:block; width:100%; height:100%; border-radius:8px; transform-origin:left; background:linear-gradient(90deg,#92afa2,#97b3c0); }
-    .story { font:500 clamp(19px,3.5vw,23px)/1.65 var(--serif); margin:0; }
-    .ask { margin:22px 0 12px; color:var(--muted); font-size:14px; }
-    .thoughts { display:grid; gap:11px; }
-    .thought {
-      font:inherit; text-align:left; cursor:pointer; color:var(--ink); background:#fffefa;
-      padding:14px 18px; border:1px solid var(--line); border-radius:17px;
-      display:flex; align-items:center; gap:14px; line-height:1.55; font-size:16px;
-      transition:background .2s,border-color .2s,transform .2s;
+    .untangle .game-heading { display:flex; align-items:center; justify-content:center; margin:0 0 12px; }
+    .game-heading img {
+      width:clamp(73px,15vw,99px); mix-blend-mode:multiply; margin:0 8px 0 -10px;
+      -webkit-mask-image:radial-gradient(ellipse closest-side,#000 75%,transparent 115%);
+      mask-image:radial-gradient(ellipse closest-side,#000 75%,transparent 115%);
     }
-    .thought span:first-child {
-      font:17px Georgia,serif; display:grid; place-items:center; background:var(--mist);
-      color:var(--lake); width:31px; height:31px; border-radius:50%; flex:none;
+    .untangle h1 { font-size:clamp(24px,4vw,32px); letter-spacing:.035em; }
+    .modes {
+      display:flex; justify-content:center; background:#ebece2; border-radius:32px;
+      margin:0 auto 16px; padding:4px; max-width:340px;
     }
-    @media(hover:hover) {
-      .thought:hover { border-color:var(--blue); background:#f8fbfa; transform:translateY(-1px); }
-      .flip:hover .front { background:#e0ede5; }
+    .modes button,.tools button {
+      display:flex; align-items:center; justify-content:center; gap:7px;
+      color:#576c5f; background:none; border:0; border-radius:27px;
+      flex:1; min-height:42px; padding:0 6px; font-size:14px;
     }
-    .thought.chosen { border-color:var(--blue); background:var(--mist); }
-    .thought.chosen span:first-child { background:var(--lake); color:white; }
-    .pause { padding:26px 0 12px; }
-    .pause h3 { color:var(--lake); font-size:22px; }
-    .entrance { animation:question-in .36s ease-out; }
-    @keyframes question-in { from { opacity:.35; transform:translateY(5px); } }
-    .reflect { text-align:center; color:var(--lake); letter-spacing:.09em; font-size:14px; margin-bottom:3px; }
-    .report h2 { text-align:center; }
-    .report .hint { font-size:14px; color:var(--muted); line-height:1.8; margin:8px 0 20px; text-align:center; }
-    .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .first,.side { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px 16px; border-radius:18px; }
-    .first { text-align:center; background:#f9eee8; color:#8b5445; }
-    .pair .mini { font-size:13px; letter-spacing:.04em; line-height:1.4; }
-    .pair .quote { display:block; font:600 18px/1.7 var(--serif); overflow-wrap:anywhere; }
-    .flip { display:block; border:0; border-radius:18px; padding:0; cursor:pointer; background:transparent; perspective:1000px; font:inherit; color:var(--green); }
-    .leaf { display:grid; height:100%; min-height:178px; transform-style:preserve-3d; transition:transform .68s cubic-bezier(.28,.72,.26,1); }
-    .side { grid-area:1/1; background:#edf4ec; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
-    .front { transition:background .2s; }
-    .front .quote { border-bottom:1px solid #9bb8a5; }
-    .back,.flip[aria-pressed="true"] .leaf { transform:rotateY(180deg); }
-    .report h3 { color:var(--lake); font-size:19px; }
-    .habits { margin:22px 0 0; }
-    .habits section { padding:18px 0; border-top:1px solid var(--line); }
-    .habits p { line-height:1.8; margin:5px 0 0; }
-    .habits .evidence { color:var(--muted); font-size:14px; }
-    .charm { background:var(--mist); text-align:center; padding:22px 14px; border-radius:20px; }
-    .charm p { font:600 clamp(19px,3.2vw,24px)/1.65 var(--serif); margin:5px 0 0; color:#39535e; }
-    .charm h3 { font-size:14px; font-family:var(--sans); letter-spacing:.15em; }
-    @media(max-width:540px) {
-      .track { margin-bottom:19px; }
-      .thought { gap:10px; padding:12px; font-size:15px; }
-      .thought span:first-child { width:26px; height:26px; font-size:15px; }
-      .thoughts { gap:8px; }
-      .ask { margin:18px 0 10px; }
-      .pair { grid-template-columns:1fr; gap:8px; }
-      .first,.side { padding:13px 14px; gap:6px; }
-      .pair .quote { font-size:17px; }
-      .leaf { min-height:112px; }
-      .intro img { width:95%; margin-top:0; }
+    .modes [aria-pressed=true] { color:#365945; background:#fffefa; box-shadow:0 2px 7px #46361415; }
+    .untangle .panel {
+      padding:14px 18px 18px; position:relative; isolation:isolate;
+      background:radial-gradient(ellipse at 0 48%,#f0f3e85c,transparent 60%),
+        radial-gradient(ellipse at 95% 55%,#fbede071,transparent 50%),#fffefa;
     }
-    @media(prefers-reduced-motion:reduce) {
-      .leaf { transition:none; }
-      .entrance { animation:none; }
+    .scene { display:grid; grid-template-columns:40px 1fr 40px; align-items:center; }
+    .scene button { min-height:44px; }
+    .scene p { font:500 clamp(16px,2.3vw,20px)/1.65 var(--serif); padding:6px 0; text-wrap:pretty; }
+    .loom {
+      position:relative; width:100%; margin:2px auto 4px;
+      height:clamp(230px,min(84vw,44vh),430px);
+      height:clamp(230px,min(84vw,44svh),430px);
+      max-width:min(52vh,490px); max-width:min(52svh,490px);
+    }
+    #web {
+      display:block; width:100%; height:100%; outline-offset:1px; border-radius:22px;
+      touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    }
+    .loom.play #web { cursor:grab; }
+    .loom.play #web:active { cursor:grabbing; }
+    .keys { position:absolute; inset:0; pointer-events:none; }
+    .keys button {
+      position:absolute; width:14%; height:15%; transform:translate(-50%,-50%);
+      background:transparent; border:0; border-radius:50%;
+    }
+    .cue { min-height:24px; font-size:14px; color:#726657; }
+    .tools {
+      display:flex; margin:10px auto 0; gap:7px; max-width:460px; justify-content:center;
+    }
+    .tools button { flex:1 1 auto; color:var(--green); min-height:44px; background:#f0f4ed; }
+    .tools button[aria-pressed=true] { background:#f9e6cb; color:#975029; }
+    .tools button:disabled { opacity:.48; }
+    .tools #sound { flex:0 0 44px; }
+    .tools #sound[aria-pressed=true] { background:#f3f0ea; color:var(--muted); }
+    #sound[aria-pressed=true] .waves,#sound[aria-pressed=false] .cross { display:none; }
+    .panel.sort .loom,.panel.charm .loom { height:clamp(112px,23vh,180px); margin:0 auto; }
+    .panel.charm .loom { height:clamp(90px,17vh,144px); }
+    .panel:not(.play) #web { touch-action:pan-y; }
+    .card {
+      width:min(97%,390px); margin:6px auto 10px; padding:14px 10px; position:relative;
+      border:1px solid #e9d1ad; border-radius:16px; color:#684630; background:#fff2dc;
+      font:600 clamp(16px,3.3vw,19px)/1.45 var(--serif); box-shadow:0 5px 10px #7d51230c;
+      touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab;
+    }
+    .card.drag { z-index:1; box-shadow:0 7px 14px #53381424; cursor:grabbing; opacity:.85; }
+    .bins { display:grid; grid-template-columns:repeat(3,1fr); margin:10px auto 0; gap:9px; }
+    .bins button {
+      border-radius:16px; border:1px dashed #bbcdbb; color:#446554; background:#ecf3e9;
+      padding:10px 5px; font-size:14px; line-height:1.5; min-height:106px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    }
+    .bins button:nth-child(2) { background:#fcf0e9; border-color:#e3c2ae; color:#985134; }
+    .bins button:nth-child(3) { background:#ecf2f7; border-color:#bfd3d5; color:#415e70; }
+    .bins button span { font-size:13px; font-weight:400; }
+    .bins button:disabled { border-style:solid; opacity:1; }
+    .bins button:disabled svg { display:none; }
+    .bins .over,.bins .suggest { outline:2px solid currentColor; outline-offset:1px; }
+    #charm h2 { font-size:16px; letter-spacing:.13em; font-family:var(--sans); color:var(--green); font-weight:500; }
+    .flip {
+      display:block; width:100%; padding:0; background:none; border:0; perspective:950px;
+      margin:14px 0 0; color:#385648; border-radius:20px;
+    }
+    .leaf { display:grid; transform-style:preserve-3d; transition:transform .68s cubic-bezier(.28,.72,.26,1); }
+    .side {
+      grid-area:1/1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:9px; min-height:166px; padding:18px 7%; border-radius:20px; background:#ecf3e9;
+      -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    }
+    .side small { font-size:13px; }
+    .side strong { font:600 clamp(17px,3vw,21px)/1.65 var(--serif); }
+    .side small:last-child { display:flex; align-items:center; gap:5px; }
+    .side svg { width:16px; }
+    .side.back { background:#f9ede4; color:#904f35; }
+    .back,.flip[aria-pressed=true] .leaf { transform:rotateY(180deg); }
+    #line { margin:14px auto; color:var(--green); font-size:15px; }
+    #charm .actions { margin-top:12px; gap:10px; }
+    #charm .btn { padding:10px 16px; min-height:44px; font-size:14px; }
+    .silent .xj-bar,.silent .xj-foot,.silent .xj-toast,.silent .game-heading,.silent .scene,
+    .silent .modes,.silent .cue,.silent .tools span { display:none; }
+    .silent .untangle { margin:auto; max-width:720px; }
+    #quietHead { display:flex; justify-content:space-between; padding:4px 8px; }
+    #quietHead>* { width:46px; height:46px; }
+    .silent .panel { border:0; box-shadow:none; background:none; padding:0; }
+    .silent .loom { max-width:min(100%,77vh); height:min(92vw,68vh); height:min(92vw,68svh,660px); }
+    .silent .tools { max-width:308px; margin:clamp(10px,5vh,50px) auto 12px; gap:14px; }
+    .silent .tools button { flex:0 0 50px; height:50px; background:#fffefa; box-shadow:var(--shadow); }
+    .silent .tools #sound { flex-basis:50px; }
+    .silent .tools #change.next { color:white; background:var(--green); }
+    @media (hover:hover) {
+      .tools button:not(:disabled):hover,.bins button:not(:disabled):hover { filter:brightness(.97); }
+      .modes button:hover { color:#284637; }
+    }
+    @media (max-width:520px) {
+      .xj-bar { min-height:57px; }
+      .untangle .panel { padding:9px 9px 13px; }
+      .untangle .scene p { font-size:16px; }
+      .tools { gap:5px; }
+      .tools button { gap:4px; font-size:13px; }
+      .bins { gap:6px; }
+      .bins button { padding:8px 2px; font-size:13px; }
+      .silent .panel { padding:0; }
+    }
+    @media (max-height:735px) {
+      .xj-bar { min-height:50px; }
+      .untangle .game-heading,.modes { margin-bottom:7px; }
+      .game-heading img { width:58px; }
+      .untangle h1 { font-size:23px; }
+      .modes { padding:2px; }
+      .modes button { min-height:40px; }
+      .untangle .panel { padding-block:5px 10px; }
+      .scene p { padding:2px 0; }
+      .panel.sort .loom { height:clamp(96px,19vh,138px); }
+      .panel.charm .loom { height:12vh; }
+      .tools,.bins,#charm .actions,.flip { margin-top:6px; }
+      .card { padding:10px; margin:3px auto 5px; }
+      .side { gap:5px; min-height:125px; padding:9px 6%; }
+      #line { margin:7px 0; font-size:14px; }
+    }
+    @media (max-width:359px) {
+      .untangle .panel { padding-inline:6px; }
+      .untangle .scene p { font-size:15px; line-height:1.55; }
+      .cue { font-size:13px; }
+      .tools button { font-size:12px; padding-inline:4px; }
+      .bins button { min-height:98px; font-size:12px; }
+      .bins button span { font-size:12px; }
+      #charm .btn { padding-inline:11px; }
     }
   </style>
 </head>
 <body data-game="05">
-  <main class="game-shell untangle">
+  <main class="untangle game-shell">
     <header class="game-heading">
-      <h1>停止内耗</h1>
-      <p>思维松绑小测试 · 七个日常瞬间</p>
-    </header>
-    <section class="panel intro" id="intro">
       <img src="../../shared/art/05.png" alt="">
-      <h2>听听脑海里的第一句话</h2>
-      <p>每题 12 秒，选最接近你直觉的念头。<br>来不及选，可以重读或跳过。</p>
-      <button type="button" class="btn primary" id="start">开始松绑</button>
-    </section>
-    <section class="panel" id="round" aria-labelledby="story" hidden>
-      <div class="counter">
-        <strong id="progress"></strong>
-        <span class="time" role="timer" aria-label="剩余时间">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
-          </svg>
-          <span id="seconds">12 秒</span>
-        </span>
+      <h1>停止内耗 · 解毛线结</h1>
+    </header>
+    <nav class="modes" aria-label="选择解结模式">
+      <button type="button" aria-pressed="true" id="storyMode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="heart" d="M12 21 4 13C-3 5 7-1 12 6 17-1 27 5 20 13Z"/></svg>念头松绑
+      </button>
+      <button type="button" aria-pressed="false" id="quietMode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14c0-6 8-10 9-4s-7 6-5 0m4 5c7 13 15-15 6-10-7 5 0 16 6 10"/></svg>纯无字解结
+      </button>
+    </nav>
+    <nav id="quietHead" aria-label="离开无字模式" hidden>
+      <a class="icon-btn" href="../../index.html" aria-label="返回心尖儿空间">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H4m6-6-6 6 6 6"/></svg>
+      </a>
+      <button type="button" class="icon-btn" id="resume" aria-label="返回念头松绑">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>
+      </button>
+    </nav>
+    <section class="panel play" id="panel" aria-label="解毛线结">
+      <div class="scene">
+        <button type="button" class="icon-btn" id="prev" aria-label="上一个情境">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+        <p id="story" aria-live="polite"></p>
+        <button type="button" class="icon-btn" id="next" aria-label="下一个情境">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
       </div>
-      <div class="track" aria-hidden="true"><span id="bar"></span></div>
-      <div id="moment">
-        <p class="story" id="story" tabindex="-1" aria-describedby="progress"></p>
-        <div id="choices">
-          <p class="ask" id="ask">你脑海里蹦出的第一个念头是？</p>
-          <div class="thoughts" id="thoughts" role="group" aria-labelledby="ask"></div>
-        </div>
-        <div class="pause" id="pause" hidden>
-          <h3 tabindex="-1" id="out">慢慢来，没关系。</h3>
-          <p>这一题还没记下答案。想再读一次吗？</p>
-          <div class="actions">
-            <button type="button" class="btn primary" id="retry">再给我 12 秒</button>
-            <button type="button" class="btn secondary" id="skip">跳过这题</button>
-          </div>
+      <div class="loom play" id="loom">
+        <canvas id="web" role="img" aria-label="拖动毛线球，让交叉的线变成绿色"></canvas>
+        <div class="keys" id="keys" role="group" aria-label="用方向键移动线团"></div>
+      </div>
+      <div id="play">
+        <p class="cue" id="cue" role="status"></p>
+        <div class="tools">
+          <button type="button" id="undo" aria-label="撤销">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></svg><span>撤销</span>
+          </button>
+          <button type="button" id="hint" aria-label="提示" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16C9 13 5 13 5 9a7 7 0 0 1 14 0c0 4-4 4-4 7Zm1 3h4m-3 3h2M12 16v-5l-2-2m2 2 2-2"/></svg><span>提示</span>
+          </button>
+          <button type="button" id="change" aria-label="换一局">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.6-1.5 5-3.5M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>换一局</span>
+          </button>
+          <button type="button" id="sound" aria-label="静音" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 9q2 3 0 6m3-9q4 6 0 12"/><path class="cross" d="m16 10 5 5m0-5-5 5"/></svg>
+          </button>
         </div>
       </div>
-    </section>
-    <p class="panel waiting" role="status" id="waiting" hidden>正在把刚才的念头，轻轻理一理……</p>
-    <section class="panel empty" id="empty" hidden>
-      <h2 id="empty-title" tabindex="-1">今天可以先停在这里</h2>
-      <p>七个瞬间都跳过了，还没有可回看的念头。</p>
-      <div class="actions"><button class="btn primary" type="button" id="restart">重新开始</button></div>
-    </section>
-    <section class="panel report" id="report" aria-labelledby="report-title" hidden>
-      <div class="reflect" id="summary"></div>
-      <h2 id="report-title" tabindex="-1">给念头松一松绑</h2>
-      <p class="hint" id="hint"></p>
-      <div class="pair">
-        <div class="first">
-          <span class="mini" id="initial-label"></span>
-          <span class="quote" id="initial"></span>
+      <div id="sort" hidden>
+        <div class="card" id="card" role="status"></div>
+        <p class="cue" role="status" id="guide"></p>
+        <div class="bins" id="bins">
+          <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg>已经发生的事<span></span></button>
+          <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>我的感受<span></span></button>
+          <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15a5 5 0 0 1 1-10q4-6 10 0c7 0 7 10 0 10Z"/><circle cx="8" cy="20" r="1.5"/></svg>我的猜测<span></span></button>
         </div>
-        <button class="flip" id="flip" type="button" aria-pressed="false" aria-label="翻开卡片，换一个视角">
+      </div>
+      <div id="charm" hidden>
+        <h2>今日松绑护身符</h2>
+        <button class="flip" id="flip" type="button" aria-pressed="false">
           <span class="leaf">
-            <span class="side front" id="front">
-              <svg aria-hidden="true" width="44" height="36" viewBox="0 0 52 42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 5l21 5-6 26-21-5zM14 9l-6 25 19 4M4 19c-7 10 12 10 19 9 16-2 30-7 24-12l-3-2M39 21l8-5 3 8"/>
-              </svg>
-              <span class="quote">翻开另一面</span>
+            <span class="side" id="front">
+              <small>温柔客观的视角</small><strong id="gentle"></strong>
+              <small><svg viewBox="0 0 24 24" aria-hidden="true"><path id="turn" d="M5 10V4h14v16H5v-3M9 10l-4 3 4 3M5 13h8q9 0 9-4"/></svg>轻点翻回苛刻念头</small>
             </span>
             <span class="side back" id="back" aria-hidden="true">
-              <span class="mini">换个温柔的视角</span>
-              <span class="quote" id="gentle"></span>
-              <span class="mini">轻点翻回</span>
+              <small>苛刻念头</small><strong id="harsh"></strong>
+              <small><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#turn"/></svg>轻点换个视角</small>
             </span>
           </span>
         </button>
-      </div>
-      <div class="habits" id="habits"></div>
-      <div class="charm">
-        <h3>今日松绑护身符</h3>
         <p id="line"></p>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn primary" id="save">保存松绑护身符 PNG</button>
-        <button type="button" class="btn secondary" id="again">重新体验</button>
+        <button class="chip" type="button" id="personal" hidden>AI 换个视角</button>
+        <div class="actions">
+          <button type="button" class="btn primary" id="save">保存护身符 PNG</button>
+          <button type="button" class="btn secondary" id="again">下一幕</button>
+        </div>
       </div>
     </section>
   </main>
@@ -184,322 +255,777 @@
   (() => {
     'use strict';
     const $ = id => document.getElementById(id);
-    // 空类型表示已经留有其他解释的念头，跳过则完全不记录。
     const moments = [
       {
         story:'你发了很长一段微信。过了一会儿，对方只回了一个“嗯”。',
-        thoughts:[
-          ['对方一定嫌我话太多了。','mind','一个“嗯”让我在意。对方是不是真的不想聊，我还可以问问。'],
-          ['聊成这样，我们以后肯定会越来越远。','future','这一次聊得有点短。下一次见面，我们还有机会好好说话。'],
-          ['可能在忙，待会儿再看看。',null],
-          ['早知道就该把那段话再删短一点。','should','我当时有很多话想分享，写得长一点也可以。']
-        ]
+        cards:['我收到一个“嗯”。','我心里有点失落。','对方一定嫌我话太多了。'],
+        gentle:'短短一个“嗯”让我失落。对方现在方不方便聊，我还可以问问。',
+        line:'没说出口的那一半，我可以留白。'
       },
       {
         story:'你刚在工作群里发完文件，发现有一个数字填错了。',
-        thoughts:[
-          ['这下糟了，以后谁还敢把项目交给我？','future','我发现了一个能改的错误。先把更新后的文件发出去，再看有谁需要说明。'],
-          ['忙了一周，全白做了。','binary','这一处要改，其他地方花的心思也都还在。'],
-          ['我都做这么久了，怎么还能出错？','should','有经验也会漏看一格。我可以给自己多留一次检查的时间。'],
-          ['先改好，再跟大家说一声。',null]
-        ]
+        cards:['我填错了一个数字。','我又紧张又懊恼。','以后没人敢把项目交给我了。'],
+        gentle:'我发现了一个能改的错误。先发出更新后的文件，再看看谁需要说明。',
+        line:'我可以只处理眼前这一小步。'
       },
       {
         story:'刷朋友圈时，你看见一个同龄朋友刚刚升职，评论区满是祝贺。',
-        thoughts:[
-          ['到了这个年纪，我也该有点成绩了。','should','我也盼着往前走。什么时候迈出下一步，可以照着自己的节奏来。'],
-          ['我也想有些变化，等会儿想想。',null],
-          ['心里这么慌，看来我真的落后太多了。','feeling','这阵慌也许在提醒我，我很重视成长。它没法衡量我走过的路。'],
-          ['和人家一比，我什么成绩都拿不出手。','binary','我看见了朋友的一个高光时刻，也可以数数自己做成的小事。']
-        ]
+        cards:['我看见了朋友升职的消息。','我有点羡慕，也有些慌。','同龄人肯定都走在我前面。'],
+        gentle:'我看见了朋友的一个高光时刻，也可以数数自己做成的小事。',
+        line:'我可以照着自己的节奏往前走。'
       },
       {
         story:'你在会上讲到一半，对面的人忽然皱了皱眉。',
-        thoughts:[
-          ['等我讲完这段，问问有什么疑问。',null],
-          ['他肯定觉得我讲得很无聊。','mind','我看见他皱眉，还没听见他的想法。我可以停下来问一句。'],
-          ['我心里直打鼓，看来真是讲砸了。','feeling','当众说话让我紧张。我可以缓口气，看看大家接下来怎么回应。'],
-          ['完了，这个提议恐怕再也没机会了。','future','一个表情还决定不了结果。接下来我可以把最重要的一点讲清楚。']
-        ]
+        cards:['对面的人皱了皱眉。','我忽然很不安。','他肯定觉得我讲得很无聊。'],
+        gentle:'我看见他皱眉，还没听见他的想法。我可以停下来问一句。',
+        line:'我可以晚一点再下结论。'
       },
       {
         story:'你计划连续散步一个月。今天加班到很晚，回家时才想起漏了一天。',
-        thoughts:[
-          ['断了一天，前面的坚持都不算了。','binary','少走了一天，前面走过的每一步依旧算数。明天可以接着走。'],
-          ['再忙也应该挤出这点时间。','should','计划可以给生活留个空位。今晚已经很晚了，我也需要睡眠。'],
-          ['又有这种挫败感，我果然坚持不了。','feeling','我有些失落，是因为我重视这件事。明天的选择还在我手里。'],
-          ['今天确实太忙了，明天再走。',null]
-        ]
+        cards:['今天我没去散步。','我有点沮丧。','我肯定再也坚持不下去了。'],
+        gentle:'今天少走了一次，前面走过的每一步依旧算数。明天可以接着走。',
+        line:'计划也可以给生活留个空位。'
       },
       {
         story:'周五晚上，你从一场朋友聚会回家，想起自己讲的一个笑话没人接。',
-        thoughts:[
-          ['想起来还是尴尬，我肯定扫了大家的兴。','feeling','想起那几秒我会脸热。其他人怎么感受这场聚会，我还不知道。'],
-          ['当时冷场了几秒，后来也聊了别的。',null],
-          ['他们私下肯定都觉得我很没趣。','mind','当时没人接话。朋友们对我的印象，也来自一起度过的许多时刻。'],
-          ['整个晚上就这么被我搞砸了。','binary','那几秒有些安静，之前一起说笑的片刻也是真的。']
-        ]
+        cards:['我讲的笑话没人接。','想起那一刻，我挺尴尬。','大家肯定都觉得我很没趣。'],
+        gentle:'当时没人接话。朋友们对我的印象，也来自一起度过的许多时刻。',
+        line:'一个小插曲，装不下整个晚上。'
       },
       {
         story:'朋友约你出门，你说今天想在家休息。对方回了一句“那好吧”。',
-        thoughts:[
-          ['这样下去，以后就没人约我了。','future','我只是这次想休息。下周有空，我也可以主动约朋友。'],
-          ['朋友难得开口，我就应该答应。','should','我珍惜这份邀请，也能照顾今天的体力。我们可以下次再约。'],
-          ['对方一定觉得我太不够意思了。','mind','对方接受了我的回答。要是还惦记，我可以告诉朋友我很期待下次见面。'],
-          ['今天好好休息，下次我来约。',null]
-        ]
+        cards:['朋友说了句“那好吧”。','我心里有点愧疚。','对方一定觉得我不够意思。'],
+        gentle:'我珍惜这份邀请，也可以照顾今天的体力。下周有空，我也能主动约朋友。',
+        line:'今天的我，有好好休息的自由。'
       }
     ];
-    const habits = {
-      mind:{
-        name:'过度读心',
-        text:'一个表情、一句短短的回复，留出一大片空白。我们有时太急着把它填满，会把自己最担心的解释当成对方的心声。',
-        line:'没说出口的那一半，我可以留白。'
-      },
-      future:{
-        name:'灾难化想象',
-        text:'脑海里的故事一下子快进到了最坏的结尾。试着倒回眼前这一帧，看看哪些事真的发生了，哪些还只是预想。',
-        line:'我可以只处理眼前这一小步。'
-      },
-      binary:{
-        name:'非黑即白',
-        text:'只要有一处没做好，其他努力就像突然被擦掉了。给那个“全都”留一点余地，想想还有哪一部分值得留下。',
-        line:'有一点遗憾，其他的好依然算数。'
-      },
-      should:{
-        name:'“应该”句式',
-        text:'心里那把尺子，有时量得出目标，却没量进今天的时间和力气。把“我应该”换成“我想要”，听听这句话会有什么变化。',
-        line:'今天的我，也有调整计划的自由。'
-      },
-      feeling:{
-        name:'情绪推理',
-        text:'感受很强烈时，那个随之而来的结论也听上去格外可信。可以先承认“我很不安”，再问问自己，眼前还有哪些线索？',
-        line:'我可以感受这阵风，晚一点再下结论。'
+    // 在单位正方形上判定交叉。旋转屏幕、改变像素比都不会改变解。
+    const tau = 2*Math.PI;
+    const radius = .060;
+    const dist = (p,q) => Math.hypot(p.x-q.x,p.y-q.y);
+    const cross = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const polar = (a,r) => ({x:.5+r*Math.cos(a),y:.5+r*Math.sin(a)});
+    const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+    function segmentDistance(p,a,b) {
+      const dx=b.x-a.x, dy=b.y-a.y;
+      const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy || 1),0,1);
+      return dist(p,{x:a.x+t*dx,y:a.y+t*dy});
+    }
+    function measure(points,edges) {
+      const tangled=new Set(), near=new Set();
+      let crossings=0;
+      for (let i=0;i<points.length;i++) {
+        for (let j=0;j<i;j++) {
+          if (dist(points[i],points[j])<radius*2.15) { near.add(i); near.add(j); }
+        }
       }
-    };
-
-    function untangle(answers) {
-      const groups=new Map();
-      for (const {choice} of answers) {
-        const key=choice[1];
-        if (!key) continue;
-        if (!groups.has(key)) groups.set(key,[]);
-        groups.get(key).push(choice);
-      }
-      const ranked=[...groups.keys()].sort((a,b) => groups.get(b).length-groups.get(a).length).slice(0,3);
-      const focus=ranked.length ? groups.get(ranked[0])[0] : null;
-      // 不把未选中的习惯算进结果。样本不足时，用明确标注的对照例子补足练习。
-      for (const key of Object.keys(habits)) {
-        if (ranked.length>=2) break;
-        if (!groups.has(key)) ranked.push(key);
-      }
-      const rows=ranked.map(key => {
-        const matches=groups.get(key);
-        const sample=matches ? matches[0] : moments.flatMap(m => m.thoughts).find(t => t[1]===key);
-        return {...habits[key],count:matches ? matches.length : 0,sample:sample[0]};
+      edges.forEach(([u,v],i) => {
+        const a=points[u], b=points[v];
+        // 包含线头压在其他线上、重合线段、节点挤成一点的退化局面。
+        points.forEach((p,k) => {
+          if (u!==k && v!==k && segmentDistance(p,a,b)<radius+.006) {
+            tangled.add(i);
+            near.add(k);
+          }
+        });
+        for (let j=0;j<i;j++) {
+          const [s,t]=edges[j];
+          if (s===u || t===u || s===v || t===v) continue;
+          const c=points[s], d=points[t];
+          if (cross(a,b,c)*cross(a,b,d)<0 && cross(c,d,a)*cross(c,d,b)<0) {
+            crossings++;
+            tangled.add(i);
+            tangled.add(j);
+          }
+        }
       });
-      const first=answers[0];
-      return {
-        rows, focus,
-        initial:focus ? focus[0] : moments[first.index].thoughts.find(t => t[1])[0],
-        gentle:focus ? focus[2] : first.choice[0],
-        line:focus ? rows[0].line : '多留一种可能，心里就多一处空地。'
+      return {tangled,near,crossings,clear:!tangled.size && !near.size};
+    }
+    function seeded(seed) {
+      let n=seed>>>0;
+      return () => {
+        n=(Math.imul(n,1664525)+1013904223)>>>0;
+        return n/4294967296;
       };
     }
-
-    // 一根线绕出一片叶子，延伸成护身符上的结。
-    function drawThread(ctx,x,y,w,h) {
-      ctx.save();
-      ctx.translate(x+w/2,y+h/2);
-      const zoom=Math.min(w/550,h/160);
-      ctx.scale(zoom,zoom);
-      ctx.strokeStyle='#738f98';
-      ctx.lineWidth=3.4;
-      ctx.lineCap='round';
-      ctx.beginPath();
-      ctx.moveTo(-251,25);
-      ctx.bezierCurveTo(-192,12,-174,56,-121,32);
-      ctx.bezierCurveTo(-36,-7,-131,-74,-149,-21);
-      ctx.bezierCurveTo(-162,19,-76,54,-26,22);
-      ctx.bezierCurveTo(14,-4,-17,-36,-35,-9);
-      ctx.bezierCurveTo(-49,16,26,57,69,26);
-      ctx.bezierCurveTo(127,-15,173,41,244,9);
-      ctx.stroke();
-      ctx.strokeStyle='#759383';
-      ctx.beginPath(); ctx.moveTo(69,26); ctx.quadraticCurveTo(84,13,95,-25); ctx.stroke();
-      ctx.fillStyle='#96b5a1';
-      ctx.beginPath(); ctx.moveTo(90,-9); ctx.quadraticCurveTo(85,-53,131,-57);
-      ctx.quadraticCurveTo(123,-18,90,-9); ctx.fill();
-      ctx.fillStyle='#c1d1b2';
-      ctx.beginPath(); ctx.moveTo(84,3); ctx.quadraticCurveTo(40,1,47,-40);
-      ctx.quadraticCurveTo(79,-28,84,3); ctx.fill();
-      ctx.fillStyle='#e4b196';
-      for (const [px,py,r] of [[-195,-8,5],[-172,-35,3],[-61,47,4],[158,-20,6],[181,-9,3]]) {
-        ctx.beginPath(); ctx.arc(px,py,r,0,2*Math.PI); ctx.fill();
+    function shuffled(items,random) {
+      const order=items.slice();
+      for (let i=order.length-1;i>0;i--) {
+        const j=Math.floor(random()*(i+1));
+        [order[i],order[j]]=[order[j],order[i]];
       }
+      return order;
+    }
+    function puzzle(level,seed) {
+      const random=seeded(seed);
+      const n=5+Math.min(5,level);
+      const ids=Array.from({length:n},(_,i)=>i);
+      const start=-Math.PI/2+(random()-.5)*.69;
+      const home=ids.map(i=>polar(start+tau*i/n,.388));
+      const edges=ids.map(i=>[i,(i+1)%n]);
+      // 从凸多边形逐次剪掉耳朵。每条新弦只接相邻顶点，原坐标始终是平面解。
+      const ring=ids.slice();
+      const chords=Math.min(n-3,1+Math.floor(level*.8));
+      for (let i=0;i<chords;i++) {
+        const k=Math.floor(random()*ring.length);
+        edges.push([ring[(k+ring.length-1)%ring.length],ring[(k+1)%ring.length]]);
+        ring.splice(k,1);
+      }
+      // 打乱端点位置而不改拓扑。前十局逐渐增加交叉，之后维持难度，继续换花样。
+      const target=2+Math.min(18,level*2);
+      // 所有候选点都在圆上。两条无公共端点的弦相交，当且仅当四个端点交替排列。
+      // 预先筛掉相邻边，批量挑局不必反复测量点线距离。
+      const pairs=[];
+      edges.forEach(([a,b],i)=>{
+        for (let j=0;j<i;j++) {
+          const [c,d]=edges[j];
+          if (a!==c && a!==d && b!==c && b!==d) pairs.push([a,b,c,d]);
+        }
+      });
+      let points,best=Infinity;
+      for (let i=0;i<480;i++) {
+        const order=shuffled(ids,random);
+        let crossings=0;
+        for (const [a,b,c,d] of pairs) {
+          const low=Math.min(order[a],order[b]), high=Math.max(order[a],order[b]);
+          if ((order[c]>low && order[c]<high)!==(order[d]>low && order[d]<high)) crossings++;
+        }
+        const diff=2*Math.abs(crossings-target)+(crossings<target ? 1 : 0);
+        if (crossings && diff<best) { points=order.map(i=>home[i]); best=diff; }
+        if (diff===0 || (i>=90 && best===2)) break;
+      }
+      if (!points) {
+        points=home.slice();
+        [points[0],points[1]]=[home[1],home[0]];
+      }
+      return {home,points,edges,order:shuffled([0,1,2],random),history:[],phase:'play',
+        hint:null,placed:[],revealed:false,geometry:measure(points,edges)};
+    }
+    function replaceAt(points,i,to) {
+      const copy=points.slice();
+      copy[i]=to;
+      return copy;
+    }
+    function suggest({home,points,edges}) {
+      const moves=[];
+      const free=(i,to) => points.every((p,j)=>i===j || dist(p,to)>=radius*2.2);
+      // 优先给出就近的一步解。否则每次固定一个归位点，互占时先借用空位。
+      for (let i=0;i<points.length;i++) {
+        const candidates=[home[i]];
+        for (let k=0;k<18;k++) candidates.push(polar(k*tau/18,.399),polar(k*tau/18,.238));
+        for (const to of candidates) {
+          if (!free(i,to)) continue;
+          const result=measure(replaceAt(points,i,to),edges);
+          if (result.clear) return {i,to};
+          if (to===home[i] && dist(points[i],to)>1e-6) {
+            moves.push({i,to,score:result.crossings+result.near.size});
+          }
+        }
+      }
+      if (moves.length) return moves.sort((a,b)=>a.score-b.score)[0];
+      // 4×4 临时格间距 .27，大于两倍占位半径。最多 10 个球加目标格仍有空位。
+      const blocked=home.findIndex((p,i)=>dist(p,points[i])>1e-6);
+      const i=points.findIndex((p,j)=>j!==blocked && dist(p,home[blocked])<radius*2.2);
+      const slots=[.365,.635,.095,.905];
+      const to=slots.flatMap(x=>slots.map(y=>({x,y})))
+        .find(p=>free(i,p) && dist(p,home[blocked])>=radius*2.2);
+      return {i,to};
+    }
+
+    // 画笔。线团和底纸只栅格化一次，拖动时只重绘变动的线、节点和提示。
+    const canvas=$('web'), ctx=canvas.getContext('2d');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const colors=[
+      ['#eff6d9','#90b29b','#496e5b'], ['#ffebd8','#e9a28a','#ae5d52'],
+      ['#f6eaff','#b1a3c7','#705b91'], ['#fff6cb','#e7b35f','#a5643d'],
+      ['#dcf8f7','#83b4be','#426d83'], ['#ffe0e8','#dc8e9d','#9b4f66'],
+      ['#f6f1c6','#adb467','#657842'], ['#f3e6f1','#b98da5','#805368'],
+      ['#fcf8ea','#beb3a3','#7b6752'], ['#e2f6ff','#85a1cd','#415b91']
+    ];
+    function dot(c,x,y,r,color) {
+      c.fillStyle=color;
+      c.beginPath();
+      c.arc(x,y,r,0,tau);
+      c.fill();
+    }
+    function yarnBall([light,mid,dark],i) {
+      const img=document.createElement('canvas');
+      img.width=img.height=168;
+      const c=img.getContext('2d'), random=seeded(i+184);
+      c.translate(84,84); c.scale(3,3);
+      c.lineCap='round';
+      dot(c,0,1.8,24.7,'#60492f20');
+      dot(c,0,0,25.3,'#fffdf2');
+      dot(c,0,0,24,mid);
+      c.save(); c.clip();
+      c.rotate(i*1.23+.33);
+      // 三组绕向不同的毛线，深色缝隙上叠半透明纤维。
+      for (const [angle,begin,end,bow] of [[.23,-37,26,-4],[1.4,-27,-2,17],[1.88,-29,-11,16]]) {
+        c.rotate(angle);
+        for (let y=begin;y<=end;y+=4.7) {
+          const stroke=(dy,width,color)=>{
+            c.beginPath(); c.moveTo(-26,y+dy);
+            c.quadraticCurveTo((random()-.5)*3,y+bow+dy,26,y+dy);
+            c.strokeStyle=color; c.lineWidth=width; c.stroke();
+          };
+          stroke(0,6,dark+'bd'); stroke(-.45,4.5,mid); stroke(-1,1.9,light+'96');
+          stroke(.8,.5,light+'96'); stroke(-1.7,.36,'#fffefa99');
+        }
+      }
+      const shade=c.createRadialGradient(-8,-9,1,0,0,25);
+      shade.addColorStop(0,'#fffedf68'); shade.addColorStop(.60,mid+'23'); shade.addColorStop(1,dark+'b3');
+      c.fillStyle=shade; c.fillRect(-25,-25,50,50);
+      c.restore();
+      for (let k=0;k<380;k++) {
+        const a=random()*tau, r=Math.sqrt(random())*25;
+        dot(c,Math.cos(a)*r,Math.sin(a)*r,.15+random()*.5,k%3?light+'7a':dark+'55');
+      }
+      return img;
+    }
+    const balls=colors.map(yarnBall);
+    function leaf(c,x,y,a,len,fill) {
+      c.save(); c.translate(x,y); c.rotate(a); c.scale(len,len);
+      c.beginPath(); c.moveTo(0,0);
+      c.bezierCurveTo(.2,-.4,.72,-.25,1,0);
+      c.bezierCurveTo(.68,.24,.23,.4,0,0);
+      c.fillStyle=fill; c.fill();
+      c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(.4,-.055,.88,0);
+      c.strokeStyle='#ffffe880'; c.lineWidth=.045; c.stroke();
+      c.restore();
+    }
+    function daisy(c,x,y,r) {
+      c.save(); c.translate(x,y); c.scale(r,r);
+      for (let i=0;i<11;i++) {
+        c.rotate(tau/11);
+        c.beginPath(); c.ellipse(0,-.6,.16,.44,0,0,tau);
+        c.fillStyle='#fffef9'; c.fill();
+        c.lineWidth=.035; c.strokeStyle='#b394605c'; c.stroke();
+      }
+      dot(c,0,0,.28,'#d89c49'); dot(c,-.065,-.06,.16,'#ffda74');
+      c.restore();
+    }
+    function paper() {
+      const img=document.createElement('canvas');
+      img.width=img.height=1000;
+      const c=img.getContext('2d'), random=seeded(702);
+      c.scale(2,2);
+      for (const [x,y,size,color] of [
+        [124,161,116,'#b5cbbd'],[340,106,86,'#f5ce96'],[284,257,165,'#e5dfa9'],
+        [144,369,106,'#f6bd97'],[386,343,87,'#b6d8d3'],[95,80,46,'#cbd3ac']
+      ]) {
+        for (let i=0;i<15;i++) {
+          const dx=(random()-.5)*size*.42,dy=(random()-.5)*size*.42;
+          c.beginPath();
+          for (let j=0;j<66;j++) {
+            const a=j*tau/66, r=size*(.62+random()*.17);
+            c.lineTo(x+dx+Math.cos(a)*r,y+dy+Math.sin(a)*r);
+          }
+          c.closePath(); c.fillStyle=color+'07'; c.fill();
+        }
+      }
+      for (let i=0;i<3800;i++) {
+        const x=random()*500,y=random()*500;
+        if (Math.hypot(x-250,y-250)>236) continue;
+        dot(c,x,y,random()*.93,i%3?'#8b764714':'#fffefab2');
+      }
+      for (let i=0;i<66;i++) {
+        const p=polar(random()*tau,.31+random()*.17);
+        dot(c,p.x*500,p.y*500,random()*2+.4,i%2?'#e4ad608a':'#b5b98984');
+      }
+      for (const [x,y,r] of [[85,87,8],[399,63,5],[413,388,8],[106,398,5],[58,306,5]]) {
+        c.fillStyle='#e8b465';
+        c.beginPath(); c.moveTo(x,y-r*1.4);
+        for (const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]]) c.quadraticCurveTo(x,y,x+a*r,y+b*r*1.4);
+        c.fill();
+      }
+      for (const [x,y,a] of [[68,100,.03],[432,402,3.2]]) {
+        leaf(c,x,y,a-1.75,40,'#88a787ba'); leaf(c,x,y,a-2.8,34,'#b5bf84ce');
+        daisy(c,x,y,17); daisy(c,x+Math.cos(a)*20,y+Math.sin(a-1)*12,9);
+      }
+      return img;
+    }
+    const wash=paper();
+    function strand(c,a,b,width,shade) {
+      const len=dist(a,b);
+      if (len<1) return;
+      c.save(); c.translate(a.x,a.y); c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+      c.lineCap='round';
+      const [light,mid,dark]=shade;
+      c.beginPath(); c.moveTo(0,0); c.lineTo(len,0);
+      c.strokeStyle='#fffcf2e0'; c.lineWidth=width+3; c.stroke();
+      c.strokeStyle=dark; c.lineWidth=width; c.stroke();
+      c.strokeStyle=mid; c.lineWidth=width*.8; c.stroke();
+      c.strokeStyle=light+'94'; c.lineWidth=width*.36; c.stroke();
+      c.beginPath();
+      for (let x=1;x<len;x+=width*.8) {
+        c.moveTo(x,-width*.4);
+        c.quadraticCurveTo(x+width*.61,0,x+width*.55,width*.4);
+      }
+      c.strokeStyle=dark+'86'; c.lineWidth=width*.15; c.stroke();
+      c.restore();
+    }
+    function growth(c,p,angle,r,t) {
+      if (t<=0) return;
+      const a=angle-Math.PI/2;
+      const x=p.x+Math.cos(a)*r*.77*t,y=p.y+Math.sin(a)*r*.77*t;
+      c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(x,y);
+      c.strokeStyle='#7e9e7a'; c.lineWidth=Math.max(1,r*.11); c.stroke();
+      leaf(c,x,y,a-.54,r*1.18*t,'#83a579');
+      leaf(c,x,y,a+.72,r*.9*t,'#aec28c');
+    }
+    function thread(c,x,y,w,h,grown=1) {
+      c.save(); c.translate(x,y); c.scale(w/500,h/150);
+      c.save(); c.translate(49,0); c.scale(.15+.85*grown,1); c.translate(-49,0);
+      c.strokeStyle='#779885'; c.lineWidth=3.4; c.lineCap='round'; c.beginPath();
+      c.moveTo(49,90); c.bezierCurveTo(207,136,106,4,97,72);
+      c.bezierCurveTo(90,119,229,120,243,84); c.bezierCurveTo(261,40,203,57,227,92);
+      c.bezierCurveTo(259,137,358,51,466,82); c.stroke();
+      growth(c,{x:344,y:85},.28,24,grown);
+      growth(c,{x:169,y:109},-.28,16,grown);
+      if (grown>.05) {
+        daisy(c,392,73,15*grown);
+        dot(c,201,38,4*grown,'#edbd8a'); dot(c,427,43,5*grown,'#edbd8a');
+      }
+      c.restore();
+      c.drawImage(balls[0],10,47,80,80);
+      if (grown>.05) daisy(c,64,60,17*grown);
+      c.restore();
+    }
+    function preview(p,q,r) {
+      const dx=q.x-p.x,dy=q.y-p.y,len=dist(p,q);
+      ctx.save();
+      ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(dy,dx));
+      ctx.strokeStyle='#527964'; ctx.lineWidth=2.4;
+      ctx.setLineDash([3,5]);
+      ctx.beginPath(); ctx.arc(len,0,r,0,tau); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r,0); ctx.lineTo(len-r-3,0); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(len-r-11,-6); ctx.lineTo(len-r-3,0); ctx.lineTo(len-r-11,6); ctx.stroke();
       ctx.restore();
     }
 
-    const duration=12000;
-    const answers=[];
-    let index=0, frame=0, last=0, remaining=duration, active=false;
-    function enter(id) {
-      const el=$(id);
-      el.hidden=false;
-      el.classList.remove('entrance');
-      void el.offsetWidth;
-      el.classList.add('entrance');
+    // 局面与画面。只在内存保留念头环节，纯解结只记当天的局号。
+    function dateKey() {
+      const d=new Date();
+      return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
     }
-    function focusTop(id) {
-      window.scrollTo(0,0);
-      $(id).focus({preventScroll:true});
+    const dailyKey='xinjianer.untangle.daily.v1';
+    let date=dateKey(), round=0;
+    try {
+      const data=JSON.parse(localStorage.getItem(dailyKey));
+      if (data?.date===date && Number.isSafeInteger(data.round) && data.round>0) round=data.round;
+    } catch {}
+    function daily() {
+      if (date!==dateKey()) { date=dateKey(); round=0; }
+      return puzzle(round,date+Math.imul(round,47431));
     }
-    function showTime() {
-      $('bar').style.transform='scaleX('+(remaining/duration)+')';
-      const label=Math.ceil(remaining/1000)+' 秒';
-      if ($('seconds').textContent!==label) $('seconds').textContent=label;
-    }
-    function tick() {
-      if (!active) return;
-      const now=performance.now();
-      if (!document.hidden && !document.querySelector('dialog[open]')) {
-        remaining=Math.max(0,remaining-(now-last));
-        showTime();
-      }
-      last=now;
-      if (remaining===0) {
-        active=false;
-        $('choices').hidden=true;
-        $('pause').hidden=false;
-        $('out').focus({preventScroll:true});
-      } else {
-        frame=requestAnimationFrame(tick);
-      }
-    }
-    document.addEventListener('visibilitychange',() => { last=performance.now(); });
-    function advance() {
-      if (++index===moments.length) finish();
-      else ask();
-    }
-    function ask() {
-      cancelAnimationFrame(frame);
-      const moment=moments[index];
-      $('progress').textContent='第 '+(index+1)+' / '+moments.length+' 题';
-      $('story').textContent=moment.story;
-      $('pause').hidden=true;
-      $('choices').hidden=false;
-      $('thoughts').replaceChildren(...moment.thoughts.map((choice,i) => {
-        const button=document.createElement('button');
-        button.type='button';
-        button.className='thought';
-        const letter=document.createElement('span');
-        letter.setAttribute('aria-hidden','true');
-        letter.textContent='ABCD'[i];
-        const text=document.createElement('span');
-        text.textContent=choice[0];
-        button.append(letter,text);
-        button.onclick=() => {
-          if (!active || checkSafetyCrisis(choice[0])) return;
-          cancelAnimationFrame(frame);
-          if (performance.now()-last>=remaining) { tick(); return; }
-          active=false;
-          answers.push({index,choice});
-          button.classList.add('chosen');
-          setTimeout(advance,220);
-        };
-        return button;
-      }));
-      $('round').hidden=false;
-      enter('moment');
-      focusTop('story');
-      if ($('thoughts').getBoundingClientRect().bottom>innerHeight) $('round').scrollIntoView();
-      remaining=duration;
-      active=true;
-      last=performance.now();
-      showTime();
-      frame=requestAnimationFrame(tick);
-    }
-    $('start').onclick=() => {
-      $('intro').hidden=true;
-      index=0;
-      answers.length=0;
-      ask();
-    };
-    $('retry').onclick=() => { if (!$('pause').hidden) ask(); };
-    $('skip').onclick=() => {
-      if ($('pause').hidden) return;
-      $('pause').hidden=true;
-      advance();
-    };
-    function flip(open) {
-      $('flip').setAttribute('aria-pressed',String(open));
-      $('flip').setAttribute('aria-label',open ? $('gentle').textContent+' 轻点翻回' : '翻开卡片，换一个视角');
-      $('front').setAttribute('aria-hidden',String(open));
-      $('back').setAttribute('aria-hidden',String(!open));
-    }
-    $('flip').onclick=() => flip($('flip').getAttribute('aria-pressed')!=='true');
-
-    async function finish() {
-      active=false;
-      cancelAnimationFrame(frame);
-      $('round').hidden=true;
-      if (!answers.length) {
-        enter('empty');
-        focusTop('empty-title');
+    let index=0, variation=0, quiet=false;
+    let thought=puzzle(0,1213), pure=daily(), game=thought;
+    let drag=null, movingCard=null, frame=0;
+    const bins=Array.from($('bins').children);
+    const loom=$('loom');
+    function render() {
+      frame=0;
+      const w=canvas.clientWidth,h=canvas.clientHeight, ratio=Math.min(3,window.devicePixelRatio||1);
+      if (!w || !h) return;
+      const width=Math.round(w*ratio),height=Math.round(h*ratio);
+      if (canvas.width!==width || canvas.height!==height) { canvas.width=width; canvas.height=height; }
+      ctx.setTransform(width/w,0,0,height/h,0,0); ctx.clearRect(0,0,w,h);
+      const {phase,geometry,points,hint}=game;
+      const grown=game.sprout===undefined || reduced.matches ? 1 : clamp((performance.now()-game.sprout)/820,0,1);
+      if (grown<1) requestDraw();
+      if (phase==='charm') {
+        const sw=Math.min(w,h*3.65);
+        thread(ctx,(w-sw)/2,0,sw,h,1-(1-grown)**3);
         return;
       }
-      $('waiting').hidden=false;
-      const reading=untangle(answers);
-      const {focus,rows,initial}=reading;
-      const fallback=() => ({gentle:reading.gentle,line:reading.line});
-      const personal=focus ? await askHealingJSON(
-        '只输出中文 JSON。结合给出的场景和第一人称念头，用认知行为练习中的温和替代想法，写 gentle（第一人称，45 字以内），再写 line（一句可以带走的提醒，24 字以内）。尊重感受，区分事实和猜测，不揣测他人，不诊断或给疗效承诺。',
-        JSON.stringify({情境:moments[answers.find(a => a.choice===focus).index].story,念头:initial}),
-        fallback,
-        v => v && typeof v.gentle==='string' && v.gentle.trim().length>6 && v.gentle.length<=50 &&
-          typeof v.line==='string' && v.line.trim().length>4 && v.line.length<=30
-      ) : fallback();
-      $('waiting').hidden=true;
-      if (!personal) { reset(); return; }
-      $('summary').textContent='回看 '+answers.length+' 个瞬间'+(answers.length<moments.length?' · 跳过的题目未计入':'');
-      $('report-title').textContent=focus?'给念头松一松绑':'你给自己留了余地';
-      $('hint').textContent=focus
-        ? '借用认知行为疗法（CBT）中的思维习惯，回看刚才的选择。它们只描述这几次反应。'
-        : '你选择的念头都留有余地。下面用一个对照练习，看看你已经绕开的思维习惯。';
-      $('initial-label').textContent=focus?'自动蹦出的念头':'换作苛刻的念头 · 示例';
-      $('initial').textContent=initial;
-      $('gentle').textContent=personal.gentle;
-      $('line').textContent=personal.line;
-      flip(false);
-      $('habits').replaceChildren(...rows.map(row => {
-        const section=document.createElement('section');
-        const heading=document.createElement('h3');
-        heading.textContent=row.name+(row.count?'':' · 对照练习');
-        const evidence=document.createElement('p');
-        evidence.className='evidence';
-        evidence.textContent=(row.count?'出现 '+row.count+' 次，像这句':'未选中的示例')+' “'+row.sample+'”';
-        const text=document.createElement('p');
-        text.textContent=row.text;
-        section.append(heading,evidence,text);
-        return section;
-      }));
-      $('save').onclick=() => exportHealingCard({
-        kicker:'思维松绑', title:'今日松绑护身符', subtitle:'给心里的声音，多留一种可能', accent:'#7D9CAA',
-        art:drawThread, artHeight:160,
-        sections:[{label:'换个视角',text:personal.gentle},{label:'留给自己的小练习',text:focus?rows[0].text:'当熟悉的念头又冒出来，我可以先停一停，问自己一句，还有别的解释吗？'}],
-        quote:personal.line, filename:'心尖儿-今日松绑护身符'
+      const mini=phase==='sort';
+      const sw=mini ? Math.min(w,h*1.3) : w;
+      const px=({x,y})=>({x:(w-sw)/2+sw*x,y:y*h});
+      const dots=points.map(px), r=Math.min(sw,h)*radius;
+      ctx.drawImage(wash,(w-sw)/2,0,sw,h);
+      if (mini) {
+        const active=dots[game.sources[game.placed.length]];
+        ctx.beginPath(); ctx.moveTo(active.x,active.y);
+        ctx.bezierCurveTo(active.x,h,w/2,h*.75,w/2,h);
+        ctx.strokeStyle='#b8782d'; ctx.lineWidth=2; ctx.setLineDash([3,4]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      game.edges.forEach(([i,j],k) => {
+        const shade=geometry.tangled.has(k) ? [colors[1],colors[3],colors[8]][k%3] : colors[0];
+        strand(ctx,dots[i],dots[j],Math.min(8,r*.32),shade);
       });
-      enter('report');
-      focusTop('report-title');
+      if (hint) preview(dots[hint.i],px(hint.to),r);
+      else if (drag?.target) dot(ctx,px(drag.target).x,px(drag.target).y,r,'#6d9b788c');
+      dots.forEach((p,i)=>{
+        const active=mini && game.sources[game.placed.length]===i;
+        const moving=drag?.i===i;
+        if (moving || active || hint?.i===i || geometry.near.has(i)) {
+          dot(ctx,p.x,p.y,r*1.43,geometry.near.has(i)?'#e994737a':active?'#f6cd7ab8':'#b9d2b5a6');
+          if (active) { ctx.strokeStyle='#cc904b'; ctx.lineWidth=1.5; ctx.stroke(); }
+        }
+        if (quiet && geometry.clear && !drag) {
+          const a=Math.atan2(p.y-h/2,p.x-w/2)+Math.PI/2;
+          const space=Math.min(p.x,p.y,w-p.x,h-p.y);
+          growth(ctx,p,a,Math.min(r*.85,space*.51),clamp(grown*1.7-.7*i/dots.length,0,1));
+        }
+        const size=r*(moving || active ? 1.38 : 7/6);
+        ctx.drawImage(balls[i],p.x-size,p.y-size,size*2,size*2);
+      });
     }
-    function reset() {
-      $('report').hidden=true;
-      $('empty').hidden=true;
-      enter('intro');
-      focusTop('start');
+    function requestDraw() {
+      if (!frame) frame=requestAnimationFrame(render);
     }
-    $('again').onclick=reset;
-    $('restart').onclick=reset;
+    if (window.ResizeObserver) new ResizeObserver(requestDraw).observe(loom);
+    window.addEventListener('resize',requestDraw);
+
+    let audio,muted=false,lastNote=-Infinity;
+    function enableSound() {
+      if (muted) return;
+      const Context=window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      try {
+        if (!audio) audio=new Context();
+        if (audio.state==='suspended') audio.resume().catch(()=>{});
+      } catch {}
+    }
+    function chime(final=false) {
+      if (muted || document.hidden) return;
+      const now=performance.now();
+      if (!final && now-lastNote<115) return;
+      lastNote=now;
+      if (!reduced.matches && navigator.vibrate && navigator.userActivation?.hasBeenActive!==false) {
+        try { navigator.vibrate(final ? 13 : 7); } catch {}
+      }
+      if (!audio || audio.state==='closed') return;
+      const frequencies=final ? [392,523.25,659.25] : [[329.63,392,440,523.25][game.geometry.tangled.size%4]];
+      frequencies.forEach((hz,i)=>{
+        const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*.105;
+        o.frequency.value=hz;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.exponentialRampToValueAtTime(.065,t+.021);
+        g.gain.exponentialRampToValueAtTime(.0001,t+.64);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+.66);
+      });
+    }
+    $('sound').onclick=()=>{
+      muted=!muted;
+      $('sound').setAttribute('aria-pressed',String(muted));
+      if (!muted) { enableSound(); chime(); }
+      else if (audio) { audio.close().catch(()=>{}); audio=null; }
+    };
+
+    function syncPlay() {
+      const {hint,geometry,history}=game;
+      const cue=hint ? '跟着虚线挪动，或再点一次提示帮你移一步'
+        : geometry.near.size ? '把挨得太近的线团和毛线分开一点'
+        : geometry.clear ? '线都理顺了，轻轻松开手吧' : '拖动线团，让交叉的毛线都变成绿色';
+      if ($('cue').textContent!==cue) $('cue').textContent=cue;
+      $('undo').disabled=!history.length || !!drag;
+      $('hint').disabled=geometry.clear || !!drag;
+      $('hint').setAttribute('aria-pressed',String(!!hint));
+      $('hint').setAttribute('aria-label',hint?'帮我移动这一步':'提示');
+      $('change').classList.toggle('next',geometry.clear && !drag);
+      for (const [i,key] of Array.from($('keys').children).entries()) {
+        const p=game.points[i];
+        key.style.left=p.x*100+'%'; key.style.top=p.y*100+'%';
+        key.disabled=quiet && geometry.clear;
+      }
+      requestDraw();
+    }
+    function updateGeometry() {
+      const before=game.geometry;
+      game.geometry=measure(game.points,game.edges);
+      if ((drag || !game.geometry.clear) && !game.geometry.near.size &&
+          (before.crossings>game.geometry.crossings || before.tangled.size>game.geometry.tangled.size)) chime();
+      syncPlay();
+    }
+    function commit(i,from) {
+      const point=game.points[i];
+      if (game.points.some((p,j)=>i!==j && dist(point,p)<radius*2.15)) {
+        game.points[i]=from;
+        game.geometry=measure(game.points,game.edges);
+      }
+      if (dist(game.points[i],from)>1e-5) {
+        game.history.push({i,from});
+        if (game.history.length>150) game.history.shift();
+      }
+      if (game.geometry.clear) {
+        chime(true);
+        if (quiet) game.sprout=performance.now();
+        else {
+          game.phase='sort';
+          game.sources=game.points.map((_,k)=>k).sort((a,b)=>game.points[b].y-game.points[a].y).slice(0,3);
+          showStage();
+          return;
+        }
+      }
+      syncPlay();
+    }
+    function move(i,to) {
+      const from=game.points[i];
+      game.hint=null;
+      game.points[i]=to;
+      updateGeometry();
+      commit(i,from);
+    }
+    $('hint').onclick=()=>{
+      enableSound();
+      if (game.hint) move(game.hint.i,game.hint.to);
+      else { game.hint=suggest(game); syncPlay(); }
+    };
+    $('undo').onclick=()=>{
+      const last=game.history.pop();
+      if (!last) return;
+      game.hint=null;
+      game.points[last.i]=last.from;
+      game.geometry=measure(game.points,game.edges);
+      syncPlay();
+    };
+    function limited(x,y) {
+      return {x:clamp(x,.082,.918),y:clamp(y,.082,.918)};
+    }
+    function nodeKey(event,i) {
+      const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+      if (!delta || drag || game.phase!=='play' || game.geometry.clear) return;
+      event.preventDefault();
+      enableSound();
+      const {x,y}=game.points[i], step=event.shiftKey ? .018 : .056;
+      move(i,limited(x+delta[0]*step,y+delta[1]*step));
+    }
+    canvas.onpointerdown=e=>{
+      if (e.button!==0 || !e.isPrimary || drag || game.phase!=='play' || game.geometry.clear) return;
+      const rect=canvas.getBoundingClientRect();
+      let best=Math.max(24,Math.min(rect.width,rect.height)*.097),i=-1;
+      game.points.forEach((p,k)=>{
+        const distance=Math.hypot(e.clientX-rect.left-p.x*rect.width,e.clientY-rect.top-p.y*rect.height);
+        if (distance<best) { i=k; best=distance; }
+      });
+      if (i<0) return;
+      e.preventDefault(); enableSound();
+      canvas.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,i,from:game.points[i],x:e.clientX,y:e.clientY,rect,
+        target:game.hint?.i===i ? game.hint.to : null};
+      game.hint=null;
+      syncPlay();
+    };
+    canvas.onpointermove=e=>{
+      if (e.pointerId!==drag?.id) return;
+      const {i,from,x,y,rect}=drag;
+      game.points[i]=limited(from.x+(e.clientX-x)/rect.width,from.y+(e.clientY-y)/rect.height);
+      updateGeometry();
+    };
+    function stopDrag(cancel) {
+      if (!drag) return;
+      const {i,from,target}=drag;
+      drag=null;
+      if (cancel) {
+        game.points[i]=from;
+        game.geometry=measure(game.points,game.edges);
+        syncPlay();
+        return;
+      }
+      if (target && dist(game.points[i],target)<radius) {
+        game.points[i]=target;
+        game.geometry=measure(game.points,game.edges);
+      }
+      commit(i,from);
+    }
+    canvas.onpointerup=e=>{
+      if (e.pointerId!==drag?.id) return;
+      canvas.onpointermove(e);
+      stopDrag(false);
+    };
+    canvas.onpointercancel=canvas.onlostpointercapture=e=>{ if (e.pointerId===drag?.id) stopDrag(true); };
+
+    // 从三个节点依次拉出卡片。落点和直接点按共享同一个归类过程。
+    const clues=['能直接看到、听到的，试试「已经发生的事」','心里的滋味，可以放在「我的感受」','还没法确认的，试试「我的猜测」'];
+    const activeCard=()=>game.order[game.placed.length];
+    const card=$('card');
+    let unfold;
+    function revealCard() {
+      bins.forEach((bin,k)=>{
+        bin.classList.remove('suggest','over');
+        bin.disabled=game.placed.includes(k);
+        bin.querySelector('span').textContent=bin.disabled ? moments[index].cards[k] : '';
+      });
+      $('guide').textContent='拖动这句话，或轻点下方一栏';
+      const value=moments[index].cards[activeCard()];
+      card.textContent=value;
+      const p=game.points[game.sources[game.placed.length]];
+      const h=canvas.clientHeight, w=Math.min(canvas.clientWidth,h*1.3);
+      unfold?.cancel();
+      if (!reduced.matches && card.animate) {
+        unfold=card.animate([
+          {transform:'translate('+(p.x-.5)*w+'px,'+((p.y-1)*h-card.clientHeight/2)+'px) scale(.12)',opacity:.25},
+          {transform:'none',opacity:1}
+        ],{duration:390,easing:'cubic-bezier(.22,.72,.25,1)'});
+      }
+      requestDraw();
+    }
+    function place(k) {
+      if (game.phase!=='sort' || movingCard || bins[k].disabled) return;
+      enableSound();
+      const expected=activeCard();
+      if (k!==expected) {
+        bins[expected].classList.add('suggest');
+        $('guide').textContent=clues[expected];
+        return;
+      }
+      if (checkSafetyCrisis(card.textContent)) return;
+      game.placed.push(k);
+      const done=game.placed.length===game.order.length;
+      chime(done);
+      if (done) {
+        game.phase='charm';
+        game.sprout=performance.now();
+        showStage();
+      } else revealCard();
+    }
+    bins.forEach((bin,k)=>bin.onclick=()=>place(k));
+    function landing(e) {
+      return bins.findIndex(bin=>{
+        const box=bin.getBoundingClientRect();
+        return !bin.disabled && e.clientX>=box.left-3 && e.clientX<=box.right+3 &&
+          e.clientY>=box.top-5 && e.clientY<=box.bottom+5;
+      });
+    }
+    card.onpointerdown=e=>{
+      if (!e.isPrimary || e.button!==0 || movingCard) return;
+      e.preventDefault(); enableSound(); unfold?.cancel();
+      movingCard={id:e.pointerId,x:e.clientX,y:e.clientY};
+      card.setPointerCapture(e.pointerId);
+      card.classList.add('drag');
+    };
+    card.onpointermove=e=>{
+      if (movingCard?.id!==e.pointerId) return;
+      card.style.transform='translate('+(e.clientX-movingCard.x)+'px,'+(e.clientY-movingCard.y)+'px) scale(.88)';
+      const pos=landing(e);
+      bins.forEach((b,k)=>b.classList.toggle('over',pos===k));
+    };
+    function releaseCard() {
+      movingCard=null;
+      card.style.transform='';
+      card.classList.remove('drag');
+      bins.forEach(bin=>bin.classList.remove('over'));
+    }
+    card.onpointerup=e=>{
+      if (movingCard?.id!==e.pointerId) return;
+      releaseCard();
+      const k=landing(e);
+      if (k>=0) place(k);
+    };
+    card.onpointercancel=card.onlostpointercapture=e=>{ if (movingCard?.id===e.pointerId) releaseCard(); };
+
+    function flip(turned) {
+      game.revealed=turned;
+      $('flip').setAttribute('aria-pressed',String(turned));
+      $('front').setAttribute('aria-hidden',String(turned));
+      $('back').setAttribute('aria-hidden',String(!turned));
+    }
+    $('flip').onclick=()=>flip(!game.revealed);
+    function showCharm() {
+      const scene=moments[index];
+      const reading=game.reading || scene;
+      $('gentle').textContent=reading.gentle;
+      $('harsh').textContent=scene.cards[2];
+      $('line').textContent=reading.line;
+      flip(game.revealed);
+      $('personal').hidden=!isAIEnabled() || !!game.reading;
+      $('personal').disabled=!!game.pending;
+      $('personal').textContent=game.pending ? '正在写…' : 'AI 换个视角';
+    }
+    window.addEventListener('healing-settings',()=>{ if (game.phase==='charm') showCharm(); });
+    $('personal').onclick=async()=>{
+      if (game.phase!=='charm' || game.pending || game.reading || !isAIEnabled()) return;
+      const owner=game, scene=moments[index];
+      owner.pending=true;
+      showCharm();
+      // 只有主动选择才会请求，沿用原有解读入口。只传固定情境和范例，不发送操作记录。
+      const reading=await askHealingJSON(
+        '只输出中文 JSON。结合情境和念头，写第一人称 gentle（温柔客观的替代想法，45 字内）和 line（一句提醒，24 字内）。尊重感受，区分事实与猜测，不揣测他人，不诊断。',
+        JSON.stringify({情境:scene.story,念头:scene.cards[2]}),
+        ()=>scene,
+        v=>v && typeof v.gentle==='string' && v.gentle.trim().length>6 && v.gentle.length<=50 &&
+          typeof v.line==='string' && v.line.trim().length>4 && v.line.length<=30
+      );
+      owner.pending=false;
+      if (owner!==thought) return;
+      if (reading && isAIEnabled()) owner.reading=reading;
+      if (game===owner) {
+        flip(false); showCharm();
+        if (reading===scene) showToast('这次用了本地的温柔视角');
+      }
+    };
+    $('save').onclick=()=>{
+      const scene=moments[index], reading=game.reading || scene;
+      exportHealingCard({
+        kicker:'解毛线结',title:'今日松绑护身符',subtitle:'给心里的声音，多留一种可能',
+        art:thread,artHeight:174,accent:'#87a78f',
+        sections:[{label:'苛刻念头',text:scene.cards[2]},{label:'温柔客观的视角',text:reading.gentle}],
+        quote:reading.line,filename:'心尖儿-今日松绑护身符'
+      });
+    };
+
+    function showStage() {
+      const {phase}=game;
+      $('panel').className='panel '+phase;
+      loom.className='loom '+phase;
+      for (const step of ['play','sort','charm']) $(step).hidden=phase!==step;
+      $('story').textContent=moments[index].story;
+      $('keys').replaceChildren();
+      canvas.setAttribute('aria-label',phase==='play' ? '拖动毛线球，让交叉的线变成绿色'
+        : phase==='sort' ? '理顺的毛线与念头卡片' : '毛线舒展，长出了小叶子');
+      if (phase==='play') {
+        game.points.forEach((_,i)=>{
+          const key=document.createElement('button');
+          key.type='button';
+          key.setAttribute('aria-label','线团 '+(i+1)+'，用方向键移动');
+          key.onkeydown=e=>nodeKey(e,i);
+          $('keys').append(key);
+        });
+        syncPlay();
+      } else if (phase==='sort') revealCard();
+      else showCharm();
+      requestDraw();
+    }
+    function stopActions() {
+      stopDrag(true);
+      releaseCard();
+    }
+    function navigate(delta) {
+      stopActions();
+      index=(index+delta+moments.length)%moments.length;
+      variation=delta ? 0 : variation+1;
+      game=thought=puzzle(Math.floor(index/3),1213+index*137+variation*941);
+      showStage();
+    }
+    function switchMode(next) {
+      if (quiet===next) return;
+      stopActions();
+      quiet=next;
+      if (quiet && date!==dateKey()) pure=daily();
+      game=quiet ? pure : thought;
+      document.body.classList.toggle('silent',quiet);
+      $('quietHead').hidden=!quiet;
+      $('storyMode').setAttribute('aria-pressed',String(!quiet));
+      $('quietMode').setAttribute('aria-pressed',String(quiet));
+      showStage();
+      window.scrollTo(0,0);
+    }
+    $('quietMode').onclick=()=>switchMode(true);
+    $('resume').onclick=()=>switchMode(false);
+    $('prev').onclick=()=>navigate(-1);
+    $('again').onclick=$('next').onclick=()=>navigate(1);
+    $('change').onclick=()=>{
+      if (!quiet) return navigate(0);
+      stopActions();
+      round++;
+      game=pure=daily();
+      try { localStorage.setItem(dailyKey,JSON.stringify({date,round})); } catch {}
+      showStage();
+    };
+    window.addEventListener('blur',stopActions);
+    showStage();
   })();
   </script>
 </body>

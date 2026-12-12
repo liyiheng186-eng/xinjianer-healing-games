@@ -14,18 +14,19 @@
 <title>烦恼碎纸机 &amp; 温柔回信 · 心尖儿</title>
 <link rel="stylesheet" href="../../shared/theme.css">
 <style>
-  .desk { max-width: 650px; margin: 0 auto; }
-  .desk h1 { font-size: clamp(23px, 5.7vw, 34px); }
+  .desk { max-width: 568px; }
+  .desk h1 { font-size: clamp(24px, 6.1vw, 33px); }
   .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", var(--serif); }
-  .stage { position: relative; isolation: isolate; margin-bottom: 16px; }
-  .slot { padding: 24px 5% 12px; }
+  .game-heading { margin: 4px auto 18px; }
+  .stage { position: relative; isolation: isolate; margin: 20px auto 18px; }
   .paper {
+    --top: #fffdf5; --bottom: #fff1d9; --line: #ad895638;
     position: relative;
-    padding: 26px clamp(17px, 5vw, 38px) 19px;
+    padding: 21px clamp(14px, 5vw, 34px) 12px;
     color: #58473c;
-    background: linear-gradient(121deg, #fffaf0 14%, #fff5e1 75%, #faecd2);
-    border-radius: 5px 3px 13px 4px;
-    border: 1px solid #e9d8bc;
+    background: linear-gradient(121deg, var(--top) 12%, var(--bottom));
+    border-radius: 5px 3px 12px 4px;
+    border: 1px solid #c0995a42;
     box-shadow: 0 13px 24px -15px #8362394d, 0 2px 3px #60442b0a;
   }
   .paper::before {
@@ -33,105 +34,108 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.09' filter='url(%23n)'/%3E%3C/svg%3E");
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.14' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
   }
   .tape {
     position: absolute;
-    top: -14px;
+    top: -11px;
     left: 50%;
-    width: 114px;
-    height: 30px;
+    width: 94px;
+    height: 24px;
     transform: translateX(-50%) rotate(-5deg);
     background: repeating-linear-gradient(45deg, transparent 0 7px, #fff3 7px 11px), #a9bbaa99;
     clip-path: polygon(0 0,100% 0,98% 18%,100% 33%,98% 52%,100% 70%,98% 84%,100% 100%,0 100%,2% 79%,0 64%,2% 41%,0 18%);
   }
-  .note-top, .note-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .note-top label { font-size: 19px; letter-spacing: .04em; }
-  .note-top time, #counter { font-size: 12px; color: #8d7458; font-variant-numeric: tabular-nums; }
+  .note-top, .note-bottom, .toolbar, .play-tools { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .note-top label { font-size: 18px; letter-spacing: .04em; }
+  .note-top time, #counter { font-size: 12px; color: #785f49; font-variant-numeric: tabular-nums; }
   #worry {
-    display: block;
-    width: 100%;
-    height: 198px;
-    margin: 14px 0 0;
-    padding: 0 3px;
-    border: none;
-    border-radius: 0;
-    resize: none;
-    color: #56483a;
-    background: repeating-linear-gradient(to bottom, transparent 0 32px, #dfcdb2a6 32px 33px);
-    line-height: 33px;
-    font-size: 17px;
-    box-shadow: none;
+    width: 100%; height: clamp(136px, 24vh, 220px); height: clamp(136px, 24svh, 220px);
+    margin: 8px 0; padding: 0 2px; border: none; border-radius: 0; resize: none;
+    color: #56483a; background: repeating-linear-gradient(to bottom, transparent 0 32px, var(--line) 32px 33px);
+    line-height: 33px; font-size: 17px; box-shadow: none; overflow-wrap: anywhere; overscroll-behavior: contain;
   }
   #worry:focus { outline: 1px dashed #b795624d; outline-offset: 5px; }
-  #worry::placeholder { color: #927f69; }
-  .note-bottom { margin-top: 8px; }
-  .twig { width: 80px; height: 34px; }
+  #worry::placeholder { color: #806f5c; }
+  .twig { width: 75px; height: 30px; }
   .note-bottom .twig { transform: rotate(-6deg); }
-  .tools { display: flex; flex-direction: column; align-items: center; gap: 15px; }
-  .tools .actions { margin: 0; }
-  .tools .btn { white-space: nowrap; padding-inline: clamp(12px,3.5vw,24px); }
-  .tools .btn svg { width: 20px; height: 20px; }
-  .sound { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); padding-block: 6px; }
-  .sound input { margin: 0; accent-color: var(--green); height: 17px; width: 17px; }
-  #privacy { display: flex; align-items: flex-start; justify-content: center; font-size: 13px; gap: 6px; line-height: 1.65; margin: 4px auto 0; text-align: left; }
+  #sketch, #bench {
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #sketch { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; opacity: .53; }
+  .drawing #sketch { pointer-events: auto; opacity: 1; cursor: crosshair; }
+  .drawing #worry { background: none; }
+  .drawing #worry:placeholder-shown { visibility: hidden; }
+  .drawing .note-top label, .drawing .note-bottom { visibility: hidden; }
+  .drawing .note-top time { opacity: .55; }
+  .modes, .swatches, #palette { display: flex; align-items: center; }
+  .modes { background: #eaece3; border-radius: 28px; padding: 3px; }
+  .modes button, .swatches button, #palette button, #rustle {
+    display: flex; align-items: center; justify-content: center; gap: 6px; border: 0;
+    background: transparent; min-height: 40px; color: var(--green); font-size: 14px;
+  }
+  .modes button { border-radius: 26px; padding: 0 clamp(11px, 3vw, 19px); }
+  .modes [aria-pressed=true] { background: #fffef9; box-shadow: 0 1px 4px #3243191a; }
+  .toolbar svg, #palette svg, #rustle svg, #mail svg { width: 19px; height: 19px; }
+  .swatches button, #palette button { width: 42px; padding: 0; }
+  .swatches button::before, .crayon::before {
+    content: ""; height: 24px; width: 24px; border-radius: 4px; transform: rotate(-6deg);
+    background: linear-gradient(128deg, var(--top), var(--bottom));
+    border: 1px solid #74563133; box-shadow: 0 2px 3px #6c63421c;
+  }
+  .swatches [aria-pressed=true]::before, .crayon[aria-pressed=true]::before { outline: 2px solid var(--green); outline-offset: 3px; }
+  #palette { justify-content: center; gap: 3px; margin: -10px 0 10px; }
+  .crayon::before { background: var(--color); border-radius: 47% 53% 46% 54%; }
+  .paths { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(6px,2vw,13px); }
+  .paths button {
+    padding: 10px 0; display: grid; gap: 5px; justify-items: center; color: #425e51;
+    border-radius: 17px; font-size: clamp(14px,3.6vw,16px); background: #fffdfa;
+    border: 1px solid #e6e1d6; box-shadow: var(--shadow); transition: transform .2s;
+  }
+  .paths button svg { width: 64px; height: 45px; }
+  .paths button:active { transform: scale(.97); }
+  @media (hover:hover) { .paths button:hover { background: #f4f7ef; border-color: #c8d6c8; } }
+  #mail { width: 100%; margin: 16px auto 0; }
+  #privacy { display: flex; align-items: flex-start; justify-content: center; font-size: 13px; gap: 6px; line-height: 1.65; margin: 13px auto 0; }
   #privacy svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 3px; }
-  #privacy span { max-width: 400px; }
+  #privacy span { max-width: 420px; }
   #status { text-align: center; padding-top: 8px; }
-  #machine, #strips, #envelope { display: none; pointer-events: none; }
-  .shred { padding-bottom: 196px; }
-  .shred .slot { overflow: hidden; }
-  .shred .paper { animation: feed 1.95s cubic-bezier(.5,.04,.36,1) forwards; }
-  @keyframes feed {
-    0% {transform: translateY(0)}
-    25% {transform: translateY(8%) scaleX(.96)}
-    82% {transform: translateY(92%) scaleX(.93)}
-    100% {transform: translateY(120%) scaleX(.92)}
+  #envelope { display: none; pointer-events: none; }
+  #instruction { text-align: center; color: var(--green); font-size: 15px; }
+  #bench {
+    position: relative; overflow: hidden; margin: 12px auto; cursor: grab; border-radius: 24px;
+    background: radial-gradient(ellipse at 30% 10%,#ebece1,transparent 68%), linear-gradient(142deg,#f7f1e8,#f3e5d9);
+    height: clamp(300px,58vh,520px); height: clamp(300px,58svh,520px);
   }
-  .shred #machine {
-    display: block;
-    position: absolute;
-    left: 2%;
-    right: 2%;
-    bottom: 151px;
-    height: 49px;
-    background: linear-gradient(#b3c5ba, #94b3a6 68%, #82a394);
-    border: 1px solid #73968b;
-    border-radius: 11px 11px 18px 18px;
-    box-shadow: inset 0 3px 2px #fff7, 0 9px 18px -12px #222b;
-    animation: machine 3.35s both;
+  #bench:active { cursor: grabbing; }
+  #surface { width: 100%; height: 100%; display: block; }
+  #machine {
+    position: absolute; left: 3%; width: 94%; top: 58%; height: 17%;
+    border-radius: 13px 13px 20px 20px; border: solid 1px #5d887b;
+    box-shadow: inset 0 3px 2px #fff8, inset 0 -3px 2px #4663534a, 0 10px 15px -8px #35281754;
+    background: linear-gradient(#c9d8c7,#90b3a4 58%,#739687);
   }
-  #machine::before, #machine::after { content: ""; position: absolute; }
-  #machine::before { left: 5%; right: 5%; top: 9px; height: 6px; border-radius: 8px; background: #3d5a52; box-shadow: 0 2px 1px #fff7; }
-  #machine::after { width: 6px; height: 6px; top: 26px; right: 6%; border-radius: 50%; background: #e6ffba; box-shadow: 0 0 8px #daffbb; }
-  @keyframes machine { 0%,100% {opacity: 0; transform: translateY(20px)} 10%,80% {opacity: 1; transform: none} }
-  .shred #strips {
-    display: flex;
-    overflow: hidden;
-    position: absolute;
-    top: calc(100% - 159px);
-    left: 0;
-    width: 100%;
-    height: 183px;
-    padding: 0 9%;
-    justify-content: space-between;
+  #machine::before { content: ""; position: absolute; left: 6%; width: 88%; height: 7%; top: 5%; border-radius: 8px; background: #3c594d; box-shadow: 0 2px 1px #fff7; }
+  #roller {
+    position: absolute; inset: 22% 15% 14%; border-radius: 9px; border: 2px solid #526953;
+    background: linear-gradient(#552d0d66,transparent 18%,#fff6 35%,transparent 63%,#552d0d77),
+      repeating-linear-gradient(#e3bc8e 0 5px,#cb9d75 5px 6px,#f6d7a7 6px 7px);
+    box-shadow: 0 2px 2px #fff8,inset 0 0 4px #512b0a9c;
   }
-  #strips i {
-    flex: 0 0 3.5%;
-    height: 89px;
-    background: repeating-linear-gradient(to bottom, #fff3d8 0 18px, #eddeca 19px 20px);
-    border: 1px solid #f2e2cc;
-    box-shadow: inset 0 -20px 28px #e3b67221;
-    animation: flutter 2s var(--delay) ease-in both;
-    transform-origin: top;
+  #roller::after {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 21%; min-width: 50px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M3 12h34M8 7l-5 5 5 5m24-10 5 5-5 5' fill='none' stroke='%2379583e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   }
-  @keyframes flutter {
-    0% {transform: translateY(-100%)}
-    52% {transform: translateY(-4%)}
-    100% {transform: translate(var(--dx),140%) rotate(var(--spin)) rotateX(38deg); opacity: 0}
+  #crank, #machine::after {
+    border: 1px solid #536a54; position: absolute; content: ""; border-radius: 50%; background: #f9d9a1;
+    width: 9%; aspect-ratio: 1; right: 3%; top: 53%; margin-top: -4.5%; box-shadow: 0 2px 4px #24383455;
   }
-  .shred #status { position: absolute; top: 30%; width: 100%; z-index: -1; }
+  #crank::before { position: absolute; content: ""; inset: 9% 36% 63%; border-radius: 50%; background: #93664b; }
+  #machine::after { left: 5%; width: 4%; margin-top: -2%; background: #eafaaa; box-shadow: 0 0 8px #ecfabe; }
+  .play-tools .btn { min-height: 43px; padding: 10px 14px; font-size: 14px; }
+  #rustle { padding: 4px; }
+  #rustle[aria-pressed=true] .mute, #rustle[aria-pressed=false] .waves { display: none; }
   .mail .paper { animation: fold .83s ease-in both; }
   .mail #envelope {
     display: block;
@@ -164,17 +168,27 @@
   #letter .signature { display: flex; align-items: center; justify-content: end; gap: 8px; color: var(--green); margin: 22px 0 0; font-size: 17px; }
   #result { animation: arrive .55s ease-out; }
   @keyframes arrive { from { opacity: 0; transform: translateY(10px) } }
-  @media (max-width: 420px) {
-    .slot { padding-left: 2%; padding-right: 2%; }
-    .tools .actions { gap: 8px; width: 100%; }
-    .tools .btn { flex: 1 0 auto; font-size: 14px; }
-    .tools .btn svg { display: none; }
-    .note-top label { font-size: 17px; }
-    #worry { height: 165px; }
+  @media (max-width: 370px) {
+    .swatches button { width: 38px; }
+    .modes button { font-size: 13px; gap: 3px; padding: 0 9px; }
+    .play-tools .btn { font-size: 13px; padding-inline: 9px; }
+    #privacy { font-size: 12px; }
+  }
+  @media (max-height: 680px) {
+    .xj-bar { min-height: 52px; }
+    .game-heading { margin: 0 auto 8px; }
+    #invitation { display: none; }
+    .stage { margin: 16px auto 12px; }
+    #sheet { padding-block: 14px 6px; }
+    #worry { height: 110px; margin: 4px 0; }
+    .paths button { padding: 6px 0; gap: 1px; }
+    .paths button svg { height: 35px; }
+    #mail, #privacy { margin-top: 9px; }
+    #palette { margin: -6px 0 5px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .shred .paper, .mail .paper { opacity: 0; animation: none; }
-    .shred #machine, .shred #strips, .mail #envelope { display: none; }
+    .mail .paper { opacity: 0; animation: none; }
+    .mail #envelope { display: none; }
     #result { animation: none; }
   }
 </style>
@@ -189,24 +203,36 @@
 </svg>
 <main class="game-shell desk">
   <header class="game-heading">
-    <h1>烦恼碎纸机 &amp; 温柔回信</h1>
-    <p id="invitation">写下心里搁着的事，撕碎它，或等一封回信。</p>
+    <h1>烦恼碎纸机</h1>
+    <p id="invitation">把心事写下来，或随手涂一涂。</p>
   </header>
   <section id="writer">
-    <div class="stage" id="stage">
-      <div class="slot">
-        <div class="paper">
-          <i class="tape" aria-hidden="true"></i>
-          <div class="note-top"><label class="hand" for="worry">此刻，我想说……</label><time id="today"></time></div>
-          <textarea id="worry" class="hand" maxlength="800" rows="6" spellcheck="false" autocomplete="off" placeholder="有一件事，在心里放了好久……"></textarea>
-          <div class="note-bottom">
-            <svg class="twig" aria-hidden="true"><use href="#branch"/></svg>
-            <span id="counter">0 / 800</span>
-          </div>
-        </div>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="写或画">
+        <button id="type" aria-pressed="true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7V4h16v3M12 4v16M8 20h8"/></svg>写字
+        </button>
+        <button id="draw" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 21l2-6L17 3l4 4L9 19zM5 15l4 4m4-12 4 4M9 11l4 4"/></svg>粗蜡笔
+        </button>
       </div>
-      <div id="strips" aria-hidden="true"></div>
-      <div id="machine" aria-hidden="true"></div>
+      <div class="swatches" role="group" aria-label="纸张">
+        <button title="暖白信纸" aria-label="暖白信纸" aria-pressed="true" style="--top:#fffdf5;--bottom:#fff1d9"></button>
+        <button title="牛皮纸" aria-label="牛皮纸" aria-pressed="false" style="--top:#f2d4a4;--bottom:#d9b27e"></button>
+        <button title="柔粉便签" aria-label="柔粉便签" aria-pressed="false" style="--top:#fff2ef;--bottom:#ffd8d3"></button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="paper" id="sheet">
+        <i class="tape" aria-hidden="true"></i>
+        <div class="note-top"><label class="hand" for="worry">此刻，我想说……</label><time id="today"></time></div>
+        <textarea id="worry" class="hand" maxlength="800" rows="6" spellcheck="false" autocomplete="off" placeholder="有一件事，在心里放了好久……"></textarea>
+        <div class="note-bottom">
+          <svg class="twig" aria-hidden="true"><use href="#branch"/></svg>
+          <span id="counter">0 / 800</span>
+        </div>
+        <canvas id="sketch" aria-label="自由涂写画板"></canvas>
+      </div>
       <svg id="envelope" viewBox="0 0 260 170" aria-hidden="true" style="overflow:visible">
         <rect x="3" y="8" width="254" height="155" rx="7" fill="#c68669"/>
         <rect x="9" y="13" width="242" height="132" fill="#fffbeb"/>
@@ -220,23 +246,71 @@
       </svg>
       <p id="status" role="status" class="muted" hidden></p>
     </div>
-    <div class="tools" id="tools">
-      <div class="actions">
-        <button class="btn secondary" id="shred">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10V3H19V10 M2 10H22V15H2Z M5 17V20 M10 17V22 M14 17V20 M19 17V22 M9 7H15"/></svg>
-          放进碎纸机
-        </button>
-        <button class="btn primary" id="mail">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 6L12 13L21 6"/></svg>
-          寄给心尖儿回信
+    <div id="tools">
+      <div id="palette" role="group" aria-label="蜡笔颜色" hidden>
+        <button class="crayon" aria-label="陶红" aria-pressed="true" style="--color:#be5d47"></button>
+        <button class="crayon" aria-label="金橙" aria-pressed="false" style="--color:#dc983b"></button>
+        <button class="crayon" aria-label="松绿" aria-pressed="false" style="--color:#477a6b"></button>
+        <button class="crayon" aria-label="湖蓝" aria-pressed="false" style="--color:#517399"></button>
+        <button class="crayon" aria-label="炭灰" aria-pressed="false" style="--color:#554a50"></button>
+        <button id="undo" aria-label="撤销上一笔" title="撤销上一笔" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 10l6 6M4 10h11a5 5 0 1 1 0 10h-4"/></svg>
         </button>
       </div>
-      <label class="sound"><input type="checkbox" id="rustle">碎纸时播放轻柔沙沙声</label>
+      <div class="paths" role="group" aria-label="选一种放下的方式">
+        <button id="shred">
+          <svg aria-hidden="true" viewBox="0 0 64 46" stroke="#596f5a" stroke-width="1.2" stroke-linejoin="round">
+            <ellipse fill="#829d8429" cx="32" cy="38" rx="26" ry="6" stroke="none"/>
+            <path d="M18 19V4h28v15" fill="#fff5db"/><path d="M23 9h17m-17 4h11" stroke="#d7aa7c"/>
+            <rect x="9" y="16" width="46" height="14" rx="5" fill="#9dbba6"/><rect x="15" y="20" width="31" height="6" rx="2" fill="#f1d0a4"/><circle cx="50" cy="23" r="2" fill="#ffefb4"/>
+            <path d="M18 30l-2 8 5 1 1-9m5 0-1 12 4-1 1-11m4 0 1 7h4l-1-7m4 0 2 10 5-1-3-9" fill="#fff0cf" stroke="#bd9676"/>
+          </svg>
+          手摇碎纸机
+        </button>
+        <button id="tear">
+          <svg aria-hidden="true" viewBox="0 0 64 46" stroke="#b27c62" stroke-width="1.2" stroke-linejoin="round">
+            <ellipse fill="#d59c722b" cx="32" cy="38" rx="25" ry="6" stroke="none"/>
+            <path d="M12 10l18-6-5 12 5 4-5 7 5 4-2 5-10 3z" fill="#fbdabd"/><path d="M34 7l20 5-6 28-16-4 4-7-5-3 7-6-5-5z" fill="#ffe9cf"/>
+            <path d="M17 15l6-2m-5 7 7-2m-6 7 4-1m16-8 9 2m-8 3 7 2m-9 3 7 2" stroke="#cd997c"/>
+            <path d="M5 21l4 2m-4 6 4-1m46 1 5-1m-6 6 3 2" stroke-linecap="round"/>
+          </svg>
+          亲手撕纸
+        </button>
+        <button id="crumple">
+          <svg aria-hidden="true" viewBox="0 0 64 46" stroke="#7f8a98" stroke-width="1.2" stroke-linejoin="round">
+            <ellipse fill="#637d9821" cx="34" cy="38" rx="19" ry="5" stroke="none"/>
+            <path d="M19 14L29 5l14 2 8 8-2 10-8 8-16-2-7-9z" fill="#f3f2e8"/>
+            <path d="M19 14l10 2-4 15 12-5 4 7 8-8-6-4 8-6-12 1 4-9-14 9z" fill="#cbd8dc"/>
+            <path d="M29 5l5 7m-5 4 8 10 6-5-4-5-6 5M17 27l-5 4m8 2-5 6m13-4-2 5" fill="none" stroke-linecap="round"/>
+          </svg>
+          揉成团甩飞
+        </button>
+      </div>
+      <button class="btn primary" id="mail">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 6L12 13L21 6"/></svg>
+        寄给心尖儿，收一封温柔回信
+      </button>
     </div>
     <p class="muted" id="privacy">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0V10M12 15V18"/></svg>
       <span id="privacyText"></span>
     </p>
+  </section>
+  <section id="play" hidden>
+    <p id="instruction" role="status"></p>
+    <div id="bench" tabindex="0" aria-describedby="instruction" aria-label="纸张互动区">
+      <canvas id="surface"></canvas>
+      <div id="machine" aria-hidden="true"><div id="roller"></div><div id="crank"></div></div>
+    </div>
+    <div class="play-tools">
+      <button class="btn secondary" id="edit">回到纸上</button>
+      <button class="btn primary" id="scatter" hidden>让碎片飘走</button>
+      <button id="rustle" aria-pressed="true" aria-label="纸张音效">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q3 4 0 8m3-11q6 7 0 14"/><path class="mute" d="m16 10 5 5m-5 0 5-5"/>
+        </svg><span>音效开</span>
+      </button>
+    </div>
   </section>
   <section id="result" hidden>
     <section id="release" class="panel" hidden>
@@ -268,15 +342,13 @@
   const today = new Date();
   $('today').textContent = [today.getFullYear(),today.getMonth()+1,today.getDate()].join('.');
   function privacy() {
-    $('privacyText').textContent = '你的文字只留在当前手机，不会被上传或公开。' +
-      (isAIEnabled() ? 'AI 回信只发送本地归纳的话题类别与感受词，碎纸全程离线。' : '');
+    $('privacyText').textContent = '你的文字只留在当前手机，不会被上传或公开。涂画和碎纸全程离线。' +
+      (isAIEnabled() ? 'AI 回信只发送本地归纳的话题类别与感受词。' : '');
   }
   window.addEventListener('healing-settings', privacy);
   privacy();
   const count = () => { $('counter').textContent = note.value.length + ' / ' + note.maxLength; };
   note.addEventListener('input', count);
-  function clearNote() { note.value = ''; count(); }
-  window.addEventListener('pagehide', clearNote);
 
   // Each entry contains a local-only matcher, a fixed topic and a three-part reply.
   const letters = [
@@ -347,105 +419,600 @@
     );
     return result?.paragraphs;
   }
-  function rustle() {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio || !$('rustle').checked) return;
-    let ctx;
-    try {
-      ctx = new Audio();
-      const wave = ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);
-      const channel = wave.getChannelData(0);
-      for (let i=0;i<channel.length;i++) {
-        channel[i] = (Math.random()*2-1) * (.56 + .23*Math.sin(i/620) + .18*Math.sin(i/131));
-      }
-      const source = ctx.createBufferSource();
-      source.buffer = wave;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1800;
-      const gain = ctx.createGain();
-      const start = ctx.currentTime + .25;
-      gain.gain.setValueAtTime(0,start);
-      gain.gain.linearRampToValueAtTime(.118,start+.37);
-      gain.gain.linearRampToValueAtTime(.073,start+1.52);
-      gain.gain.linearRampToValueAtTime(0,start+2);
-      source.connect(filter).connect(gain).connect(ctx.destination);
-      source.onended = () => ctx.close().catch(() => {});
-      source.start(start);
-      if (ctx.state === 'suspended') ctx.resume().catch(() => ctx.close().catch(() => {}));
-    } catch { if (ctx) ctx.close().catch(() => {}); }
+  const sheet = $('sheet'), sketch = $('sketch'), ink = sketch.getContext('2d');
+  const bench = $('bench'), surface = $('surface'), ctx = surface.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v, min=0, max=1) => Math.max(min,Math.min(max,v));
+  function canvas(w,h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
   }
-  function strips() {
-    for (let i=0;i<23;i++) {
-      const strip = document.createElement('i');
-      strip.style.setProperty('--delay', (.5 + Math.random()*.53) + 's');
-      strip.style.setProperty('--dx', (Math.random()-.5)*90 + 'px');
-      strip.style.setProperty('--spin', (Math.random()-.5)*117 + 'deg');
-      $('strips').appendChild(strip);
+  function localPoint(event, el, w, h) {
+    const rect = el.getBoundingClientRect();
+    return {x:(event.clientX-rect.left)*w/rect.width, y:(event.clientY-rect.top)*h/rect.height, t:event.timeStamp};
+  }
+  function select(items, item) {
+    items.forEach(b => b.setAttribute('aria-pressed',String(b===item)));
+  }
+  function drawing(enabled) {
+    select([$('type'),$('draw')], enabled ? $('draw') : $('type'));
+    sheet.classList.toggle('drawing',enabled);
+    note.inert = enabled;
+    $('palette').hidden = !enabled;
+  }
+  $('type').onclick = () => drawing(false);
+  $('draw').onclick = () => drawing(true);
+  const papers = document.querySelectorAll('.swatches button');
+  for (const button of papers) button.onclick = () => {
+    select(papers,button);
+    for (const prop of ['--top','--bottom']) sheet.style.setProperty(prop,button.style.getPropertyValue(prop));
+    showToast(button.title);
+  };
+
+  // 固定笔迹坐标系，横竖屏切换不丢画。笔头中的颗粒随笔压叠色。
+  sketch.width = 960;
+  sketch.height = Math.round(960 * sheet.clientHeight / sheet.clientWidth);
+  const crayons = document.querySelectorAll('.crayon');
+  const strokes = [];
+  let brush, pencil = null;
+  for (const button of crayons) {
+    const stamp = canvas(40,40), g = stamp.getContext('2d');
+    g.fillStyle = button.style.getPropertyValue('--color');
+    for (let i=0;i<1100;i++) {
+      const x = Math.random()*40, y = Math.random()*40;
+      const r = Math.hypot(x-20,y-20);
+      if (r>20) continue;
+      g.globalAlpha = Math.random()*.83 * clamp((20-r)/5);
+      g.fillRect(x,y,1.4,1.4);
+    }
+    button.onclick = () => { select(crayons,button); brush = stamp; };
+    if (!brush) brush = stamp;
+  }
+  function mark(stroke, point, last=point) {
+    const dx = point.x-last.x, dy = point.y-last.y;
+    const size = stroke.size;
+    const steps = Math.max(1,Math.ceil(Math.hypot(dx,dy)/(size*.14)));
+    for (let i=1;i<=steps;i++) {
+      ink.drawImage(stroke.brush,last.x+dx*i/steps-size/2,last.y+dy*i/steps-size/2,size,size);
     }
   }
-  const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
-  let currentLetter;
-  async function send(mode) {
+  function paint(event) {
+    if (event.pointerId!==pencil) return;
+    const stroke = strokes[strokes.length-1];
+    const point = localPoint(event,sketch,sketch.width,sketch.height);
+    mark(stroke,point,stroke.points[stroke.points.length-1]);
+    stroke.points.push(point);
+  }
+  sketch.onpointerdown = event => {
+    if (note.readOnly || pencil!==null || event.button!==0 || event.isPrimary===false) return;
+    event.preventDefault();
+    pencil = event.pointerId;
+    sketch.setPointerCapture(pencil);
+    const size = (event.pointerType==='pen' ? 11+14*event.pressure : 16)*sketch.width/sketch.clientWidth;
+    strokes.push({brush,size,points:[]});
+    $('undo').disabled = false;
+    paint(event);
+  };
+  sketch.onpointermove = paint;
+  sketch.onpointerup = sketch.onpointercancel = sketch.onlostpointercapture = event => {
+    if (event.pointerId===pencil) pencil = null;
+  };
+  $('undo').onclick = () => {
+    if (pencil!==null) return;
+    strokes.pop();
+    ink.clearRect(0,0,sketch.width,sketch.height);
+    for (const stroke of strokes) stroke.points.forEach((point,i) => mark(stroke,point,stroke.points[i-1]));
+    $('undo').disabled = !strokes.length;
+  };
+  function erase() {
+    note.value = '';
+    count();
+    pencil = null;
+    strokes.length = 0;
+    $('undo').disabled = true;
+    ink.clearRect(0,0,sketch.width,sketch.height);
+  }
+
+  // 只合成本次手势的纸声。速度改变滤波频率、音量和播放速率，停手后自动衰减。
+  let sound = true, audio;
+  function startAudio() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!sound || !Audio) return;
+    try {
+      if (!audio) {
+        const ac = new Audio();
+        const source = ac.createBufferSource(), filter = ac.createBiquadFilter(), gain = ac.createGain();
+        source.buffer = ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+        const values = source.buffer.getChannelData(0);
+        for (let i=0;i<values.length;i++) values[i] = (Math.random()*2-1)*(.6+.27*Math.sin(i/180)+.13*Math.sin(i/48));
+        source.loop = true;
+        filter.type = 'bandpass';
+        gain.gain.value = 0;
+        source.connect(filter).connect(gain).connect(ac.destination);
+        source.start();
+        audio = {ac,source,filter,gain};
+      }
+      if (audio.ac.state!=='running') audio.ac.resume().catch(()=>{});
+    } catch { /* 设备不支持音频时仍保留触控反馈。 */ }
+  }
+  function stopAudio() {
+    if (!audio) return;
+    audio.ac.close().catch(()=>{});
+    audio = null;
+  }
+  function rustle(speed) {
+    if (!sound || !audio) return;
+    const {ac,source,filter,gain} = audio;
+    const now = ac.currentTime, v = clamp(speed/1.5);
+    const tear = mode==='tear', rub = mode==='crumple';
+    const base = tear ? 2200+Math.random()*1100 : rub ? 550+Math.random()*740 : 720;
+    source.playbackRate.setTargetAtTime(.5+v*1.3,now,.016);
+    filter.frequency.setTargetAtTime(base+v*1500,now,.01);
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime((tear ? .15 : .075) + v*.17,now,.004);
+    gain.gain.setTargetAtTime(0,now+.02,tear ? .024 : .043);
+  }
+  $('rustle').onclick = () => {
+    sound = !sound;
+    $('rustle').setAttribute('aria-pressed',String(sound));
+    $('rustle').querySelector('span').textContent = sound ? '音效开' : '音效关';
+    if (!sound) stopAudio();
+  };
+
+  let mode, paper, width, height, left, top, progress, grab, frame, ending, cuts;
+  let ballX, ballY, settling, paperArea;
+  const petals = [];
+  const instructions = {
+    shred: '来回拨动木滚轮，转得越快，纸吃得越快。',
+    tear: '沿纸面划开，想撕几次都可以。',
+    crumple: '在纸上来回揉搓，揉成团后向上甩。'
+  };
+  // 只在内存里制作带原笔迹的纸纹贴图。长文沿用编辑框当前可见的部分。
+  function makePaper(w,h) {
+    const c = canvas(w,h), g = c.getContext('2d',{willReadFrequently:mode==='tear'});
+    const css = getComputedStyle(sheet);
+    const wash = g.createLinearGradient(0,0,w,h);
+    wash.addColorStop(0,css.getPropertyValue('--top'));
+    wash.addColorStop(1,css.getPropertyValue('--bottom'));
+    g.fillStyle = wash;
+    g.fillRect(0,0,w,h);
+    for (let i=0;i<w*h*.05;i++) {
+      g.fillStyle = i%3 ? '#8d602214' : '#ffffff50';
+      g.fillRect(Math.random()*w,Math.random()*h,Math.random()*2,.9);
+    }
+    g.strokeStyle = '#98683347';
+    g.strokeRect(.5,.5,w-1,h-1);
+    if (note.value.trim()) {
+      const pad = w*.07, size = clamp(w/20,13,19), line = size*1.75;
+      g.font = size+'px '+getComputedStyle(note).fontFamily;
+      g.fillStyle = '#58473c';
+      const lines = [''];
+      for (const ch of note.value) {
+        if (ch==='\n') { lines.push(''); continue; }
+        if (g.measureText(lines[lines.length-1]+ch).width > w-pad*2) lines.push('');
+        lines[lines.length-1] += ch;
+      }
+      const count = Math.max(1,Math.floor((h-12)/line));
+      const start = Math.round(Math.max(0,lines.length-count)*note.scrollTop/Math.max(1,note.scrollHeight-note.clientHeight));
+      for (let i=0;i<count;i++) {
+        const y = (i+1)*line;
+        g.fillText(lines[start+i] || '',pad,y);
+        g.fillStyle = '#b5874e49';
+        g.fillRect(pad,y+6,w-pad*2,1);
+        g.fillStyle = '#58473c';
+      }
+    }
+    if (!strokes.length && !note.value.trim()) {
+      g.fillStyle = '#b5874e49';
+      for (let y=42;y<h-20;y+=30) g.fillRect(w*.08,y,w*.84,1);
+    }
+    g.globalAlpha = sheet.classList.contains('drawing') ? 1 : .62;
+    g.drawImage(sketch,0,0,w,h);
+    return c;
+  }
+
+  // 真实擦除带纤维边缘的裂口。每次落指都接着上一张已撕开的纸处理。
+  function rip(a,b) {
+    const g = paper.getContext('2d');
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const length = Math.hypot(dx,dy);
+    if (!length) return;
+    const steps = Math.ceil(length/4);
+    g.beginPath();
+    g.moveTo(a.x-left,a.y-top);
+    for (let i=1;i<=steps;i++) {
+      const fuzz = (Math.random()-.5)*3;
+      g.lineTo(a.x-left+dx*i/steps+fuzz*dy/length,a.y-top+dy*i/steps-fuzz*dx/length);
+    }
+    g.lineCap = g.lineJoin = 'round';
+    g.globalCompositeOperation = 'source-atop';
+    g.lineWidth = 10;
+    g.strokeStyle = '#fffef2ba';
+    g.stroke();
+    g.globalCompositeOperation = 'destination-out';
+    g.lineWidth = 5+Math.random()*2;
+    g.strokeStyle = '#000';
+    g.stroke();
+    g.globalCompositeOperation = 'source-over';
+  }
+  // 沿剩余纸面的四邻域找出独立碎片。未撕透的部分仍连在一起，撕透后各自向外错开。
+  function separate() {
+    const w = paper.width, h = paper.height, g = paper.getContext('2d');
+    const pixels = new Uint32Array(g.getImageData(0,0,w,h).data.buffer);
+    const image = g.createImageData(w,h), result = new Uint32Array(image.data.buffer);
+    const queue = new Uint32Array(w*h), seen = new Uint8Array(w*h);
+    let count = 0, end, area = 0;
+    function visit(i) {
+      if (pixels[i] && !seen[i]) { queue[end++] = i; seen[i] = 1; }
+    }
+    for (let start=0;start<pixels.length;start++) {
+      if (!pixels[start] || seen[start]) continue;
+      let sx=0, sy=0;
+      end = 0;
+      visit(start);
+      for (let j=0;j<end;j++) {
+        const i = queue[j], x = i%w;
+        sx += x; sy += Math.floor(i/w);
+        if (x>0) visit(i-1);
+        if (x<w-1) visit(i+1);
+        visit(i-w);
+        visit(i+w);
+      }
+      if (end<14) continue;
+      area += end;
+      count++;
+      const dx = Math.round((sx/end/w-.5)*14), dy = Math.round((sy/end/h-.5)*14);
+      for (let j=0;j<end;j++) {
+        const i = queue[j], x = i%w+dx;
+        if (x>=0 && x<w) result[i+dx+dy*w] = pixels[i];
+      }
+    }
+    if (area===paperArea) return -1;
+    if (count>1) {
+      g.putImageData(image,0,0);
+      area = 0;
+      for (const pixel of result) if (pixel) area++;
+    }
+    paperArea = area;
+    return count;
+  }
+
+  // 将纸片网格的三角面映到收拢的球面，笔迹跟着每个折面转动。
+  function foldedPaper() {
+    const p = progress, cols = 7, rows = 5;
+    const w = paper.width, h = paper.height;
+    const radius = Math.min(w,h)*.175;
+    ctx.save();
+    ctx.translate(ballX,ballY);
+    ctx.rotate(p*1.2);
+    function vertex(i,j) {
+      const u = i/cols*2-1, v = j/rows*2-1;
+      const x = radius*u*Math.sqrt(1-v*v*.5);
+      const y = radius*v*Math.sqrt(1-u*u*.5);
+      const phase = 17*i+38*j+4*p;
+      return {
+        x:(1-p)*w*u/2 + p*(x+5*Math.cos(phase)),
+        y:(1-p)*h*v/2 + p*(y+5*Math.sin(phase*2)),
+        z:Math.sin(phase*7)
+      };
+    }
+    function facet(a,b,c,x,y,s) {
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.closePath();
+      const light = (b.z-a.z)*.12 + (c.z-a.z)*.07;
+      ctx.strokeStyle = '#e5d3b4a0';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.clip();
+      ctx.save();
+      ctx.transform((b.x-a.x)*s*cols/w,(b.y-a.y)*s*cols/w,(c.x-a.x)*s*rows/h,(c.y-a.y)*s*rows/h,a.x,a.y);
+      const cw = w/cols, ch = h/rows, offset = s===1 ? 0 : -1;
+      ctx.drawImage(paper,(x+offset)*cw,(y+offset)*ch,cw,ch,offset*cw,offset*ch,cw,ch);
+      ctx.restore();
+      ctx.globalAlpha *= Math.abs(light)*p*1.6;
+      ctx.fillStyle = light>0 ? '#fff' : '#684224';
+      ctx.fill();
+      ctx.restore();
+    }
+    for (let i=0;i<cols;i++) for (let j=0;j<rows;j++) {
+      const a=vertex(i,j), b=vertex(i+1,j), c=vertex(i,j+1), d=vertex(i+1,j+1);
+      facet(a,b,c,i,j,1);
+      facet(d,c,b,i+1,j+1,-1);
+    }
+    ctx.restore();
+  }
+  const blossom = ['#d9957a','#e7bb9e','#eda79c','#98b495','#ecc17b'];
+  function scatter(x,y,strip=false) {
+    petals.push({
+      x,y, strip, row:progress, born:performance.now(), spin:Math.random()*6-3,
+      tint:blossom[Math.floor(Math.random()*blossom.length)],
+      drift:Math.random()*46-23, life:reduceMotion.matches ? 210 : 730+Math.random()*380
+    });
+  }
+  function floatPetals(time) {
+    for (let i=petals.length-1;i>=0;i--) {
+      const p = petals[i], t = clamp((time-p.born)/p.life);
+      if (t>=1) { petals.splice(i,1); continue; }
+      ctx.save();
+      ctx.translate(p.x+p.drift*t+Math.sin(t*7)*7,p.y+height*.28*t);
+      ctx.rotate(p.spin*t);
+      const bloom = p.strip ? clamp(t*3-.6) : 1;
+      if (p.strip) {
+        ctx.globalAlpha = 1-bloom;
+        const cut = clamp((p.x-left)/paper.width)* (paper.width-9);
+        ctx.drawImage(paper,cut,paper.height*(1-p.row),9,Math.min(54,paper.height*p.row),-4,-20,9,45-20*bloom);
+      }
+      ctx.globalAlpha = bloom*clamp((1-t)*2.5);
+      ctx.fillStyle = p.tint;
+      ctx.beginPath();
+      ctx.moveTo(0,-10);
+      ctx.bezierCurveTo(12,-3,5,9,-1,10);
+      ctx.bezierCurveTo(-9,6,-7,-5,0,-10);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  function turn(distance) {
+    const before = progress;
+    progress = clamp(before+distance/(width*1.55));
+    const columns = 16;
+    for (let i=Math.floor(before*80); i<Math.floor(progress*80); i++) {
+      scatter(left+((i*7)%columns+.5)*paper.width/columns,height*.73,true);
+    }
+    $('roller').style.backgroundPosition = '0 0, 0 '+(progress*540)+'px';
+    $('crank').style.transform = 'rotate('+(progress*1440)+'deg)';
+    if (progress===1) finish();
+  }
+  function render(time) {
+    frame = null;
+    if (!mode) return;
+    const t = ending ? clamp((time-ending.start)/ending.duration) : 0;
+    if (t===1) { showResult(); return; }
+    ctx.clearRect(0,0,width,height);
+    ctx.save();
+    if (mode==='shred') {
+      ctx.beginPath();
+      ctx.rect(0,0,width,height*.59);
+      ctx.clip();
+      ctx.drawImage(paper,left,top+progress*paper.height);
+    } else if (mode==='crumple' && progress>0) {
+      if (settling) {
+        const u = reduceMotion.matches ? 1 : clamp((time-settling.start)/240);
+        ballX = width/2 + (settling.x-width/2)*(1-u)**3;
+        ballY = height*.56 + (settling.y-height*.56)*(1-u)**3;
+        if (u===1) settling = null;
+      }
+      if (ending) {
+        ctx.translate(t*ending.dx,-t*height*1.16);
+        ctx.globalAlpha = 1-t*t;
+      }
+      foldedPaper();
+    } else {
+      ctx.shadowBlur = 9;
+      ctx.shadowColor = '#7744222b';
+      ctx.shadowOffsetY = 4;
+      ctx.globalAlpha = 1-t;
+      ctx.drawImage(paper,left,top+24*t);
+    }
+    ctx.restore();
+    floatPetals(time);
+    if (petals.length || ending || settling) repaint();
+  }
+  function repaint() {
+    if (frame===null) frame = requestAnimationFrame(render);
+  }
+
+  function begin(path) {
     if (note.readOnly || checkSafetyCrisis(note.value)) return;
-    if (!note.value.trim()) {
-      showToast('写下一个词，也可以。');
-      note.focus();
+    note.blur();
+    note.readOnly = true;
+    mode = path;
+    progress = cuts = 0;
+    frame = grab = ending = null;
+    $('play').hidden = false;
+    $('instruction').textContent = instructions[mode];
+    $('machine').hidden = mode!=='shred';
+    $('scatter').hidden = true;
+    $('edit').disabled = false;
+    $('roller').style.backgroundPosition = '';
+    $('crank').style.transform = '';
+    width = surface.width = bench.clientWidth;
+    height = surface.height = bench.clientHeight;
+    const w = Math.round(width*(mode==='shred' ? .8 : .88));
+    const h = Math.round(mode==='shred' ? height*.52 : Math.min(w*1.05,height*.82));
+    left = Math.round((width-w)/2);
+    top = Math.round(mode==='shred' ? height*.59-h : (height-h)/2);
+    ballX = left+w/2; ballY = top+h/2;
+    paper = makePaper(w,h);
+    paperArea = w*h;
+    $('writer').hidden = $('invitation').hidden = true;
+    render(performance.now());
+    bench.focus({preventScroll:true});
+    $('play').scrollIntoView({block:'nearest'});
+  }
+  function finish(dx=0, duration=610) {
+    if (ending) return;
+    ending = {start:performance.now(),dx,duration:reduceMotion.matches ? 220 : mode==='shred' ? 1110 : duration};
+    $('scatter').hidden = true;
+    $('edit').disabled = true;
+    grab = null;
+    erase();
+    if (mode==='tear') {
+      for (let i=0;i<36;i++) scatter(left+Math.random()*paper.width,top+paper.height*Math.random()*.85);
+    }
+    repaint();
+  }
+  function rub(point, distance) {
+    if (progress<1) {
+      progress = clamp(progress+distance/(width*1.5));
+      const reach = progress*.42;
+      ballX = width/2 + (clamp(point.x,0,width)-width/2)*reach;
+      ballY = height/2 + (clamp(point.y,0,height)-height/2)*reach;
+      if (progress===1) {
+        grab.launch = point;
+        grab.anchor = {x:ballX,y:ballY};
+        $('instruction').textContent = '纸团揉好了，向上一甩就好。';
+      }
+    } else {
+      if (point.y>grab.launch.y) {
+        grab.launch = point;
+        grab.anchor = {x:ballX,y:ballY};
+      }
+      ballX = clamp(grab.anchor.x+point.x-grab.launch.x,54,width-54);
+      ballY = clamp(grab.anchor.y+point.y-grab.launch.y,54,height-54);
+    }
+  }
+  const pointOf = event => localPoint(event,bench,width,height);
+  bench.onpointerdown = event => {
+    if (!mode || ending || grab || event.button!==0 || event.isPrimary===false) return;
+    const point = pointOf(event);
+    if (mode==='shred' && point.y<height*.5) return;
+    if (mode==='crumple' && progress===1 && Math.hypot(point.x-ballX,point.y-ballY)>Math.min(paper.width,paper.height)*.28) return;
+    settling = null;
+    event.preventDefault();
+    bench.setPointerCapture(event.pointerId);
+    grab = {id:event.pointerId,last:point,launch:point,anchor:{x:ballX,y:ballY},length:0};
+    startAudio();
+  };
+  function move(event) {
+    if (!grab || event.pointerId!==grab.id) return;
+    const point = pointOf(event), last = grab.last;
+    const distance = Math.hypot(point.x-last.x,point.y-last.y);
+    if (distance<1) return;
+    const speed = distance/Math.max(4,point.t-last.t);
+    grab.last = point;
+    grab.length += distance;
+    if (mode==='tear') {
+      rip(last,point);
+    } else if (mode==='shred') turn(distance);
+    else rub(point,distance);
+    rustle(speed);
+    repaint();
+  }
+  function lift(event) {
+    if (!grab || event.pointerId!==grab.id) return;
+    const released = event.type==='pointerup';
+    if (released) move(event);
+    if (!grab) return;
+    const {last,launch,length} = grab;
+    grab = null;
+    if (mode==='tear' && length>3) {
+      const pieces = separate();
+      if (pieces===-1) return;
+      cuts++;
+      $('instruction').textContent = pieces>1 ? '可以接着撕，或让碎片飘走。' : '从纸的一边划到另一边，就能撕开。';
+      $('scatter').hidden = false;
+    }
+    if (mode==='crumple' && progress===1 && released) {
+      const rise = launch.y-last.y, speed = rise/Math.max(1,last.t-launch.t);
+      if (rise>height*.19 || (rise>29 && speed>.3)) {
+        rustle(1);
+        finish(clamp((last.x-launch.x)*1.6,-width,width),clamp(520/(.6+speed),235,660));
+      } else settling = {x:ballX,y:ballY,start:performance.now()};
+    }
+    repaint();
+  }
+  bench.onpointermove = move;
+  bench.onpointerup = bench.onpointercancel = bench.onlostpointercapture = lift;
+  bench.onkeydown = event => {
+    if (!mode || ending || ![' ','Enter','ArrowUp','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    startAudio();
+    rustle(.55);
+    if (mode==='shred') turn(width*.18);
+    else if (mode==='tear') {
+      const y = top+paper.height*(.25+(cuts%5)*.12);
+      rip({x:left,y},{x:left+paper.width,y:y+16});
+      separate();
+      cuts++;
+      $('scatter').hidden = false;
+    } else if (progress===1) finish();
+    else {
+      progress = clamp(progress+.25);
+      if (progress===1) $('instruction').textContent = '向上甩，或再按一次空格。';
+    }
+    repaint();
+  };
+  $('scatter').onclick = () => { if (mode==='tear' && cuts) finish(0,980); };
+  for (const path of Object.keys(instructions)) $(path).onclick = () => begin(path);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) { stopAudio(); grab = null; pencil = null; }
+  });
+
+  let currentLetter, session = 0;
+  const drawingReply = [
+    '这张纸我收到了。今天没说出口的那些心事，就留在笔尖经过的地方吧。',
+    '每一笔都可以有自己的样子，你也可以。此刻的感受，不必急着向谁解释。',
+    '试试慢慢松开握笔的手，伸一伸手指，让肩膀也歇一会儿。'
+  ];
+  async function send() {
+    if (note.readOnly || checkSafetyCrisis(note.value)) return;
+    const hasText = Boolean(note.value.trim());
+    if (!hasText && !strokes.length) {
+      showToast('写一个词，或用蜡笔随便涂几笔。');
+      if (!sheet.classList.contains('drawing')) note.focus();
       return;
     }
-    const shredding = mode === 'shred';
+    const id = ++session;
     note.readOnly = true;
-    $('tools').hidden = true;
-    $('privacy').hidden = true;
-    $('stage').classList.add(mode);
-    $('status').textContent = shredding ? '让它慢慢飘远……' : '你的回信正在路上……';
+    note.blur();
+    $('tools').hidden = $('privacy').hidden = document.querySelector('.toolbar').hidden = true;
+    $('stage').classList.add('mail');
+    $('status').textContent = '你的回信正在路上……';
     $('status').hidden = false;
-    if (shredding) {
-      rustle();
-      strips();
-      $('stage').scrollIntoView({block:'nearest'});
-      await wait(1960);
-      clearNote();
-      await wait(1380);
-      $('strips').textContent = '';
-    } else {
-      const summary = readLocally(note.value);
-      const [paragraphs] = await Promise.all([reply(summary),wait(2000)]);
-      if (!paragraphs) { reset(); return; }
-      clearNote();
-      currentLetter = paragraphs;
-      $('paragraphs').textContent = '';
-      for (const text of paragraphs) {
-        const p = document.createElement('p');
-        p.textContent = text;
-        $('paragraphs').appendChild(p);
-      }
+    // 只有固定话题和感受词进入可选的 AI 回信，纯涂画始终用本地回信。
+    const [paragraphs] = await Promise.all([
+      hasText ? reply(readLocally(note.value)) : drawingReply,
+      new Promise(resolve => setTimeout(resolve,2000))
+    ]);
+    if (id!==session) return;
+    if (!paragraphs) { reset(); return; }
+    currentLetter = paragraphs;
+    for (const text of paragraphs) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      $('paragraphs').appendChild(p);
     }
-    $('writer').hidden = true;
-    $('invitation').hidden = true;
-    $('release').hidden = !shredding;
-    $('received').hidden = shredding;
+    showResult();
+  }
+  function closeBench() {
+    if (frame!=null) cancelAnimationFrame(frame);
+    frame = mode = paper = grab = ending = settling = null;
+    petals.length = 0;
+    surface.width = surface.height = 1;
+    $('play').hidden = true;
+    stopAudio();
+  }
+  function showResult() {
+    erase();
+    closeBench();
+    $('writer').hidden = $('invitation').hidden = true;
+    $('release').hidden = Boolean(currentLetter);
+    $('received').hidden = !currentLetter;
     $('result').hidden = false;
-    document.querySelector(shredding ? '#release h2' : '#letter h2').focus({preventScroll:true});
-    $('result').scrollIntoView({block:'nearest'});
+    document.querySelector(currentLetter ? '#letter h2' : '#release h2').focus({preventScroll:true});
+    $('result').scrollIntoView({block:'start'});
   }
   function reset() {
+    session++;
+    closeBench();
     $('result').hidden = true;
     $('paragraphs').textContent = '';
     currentLetter = null;
-    $('stage').classList.remove('shred','mail');
+    $('stage').classList.remove('mail');
     $('status').hidden = true;
-    $('writer').hidden = false;
-    $('invitation').hidden = false;
-    $('privacy').hidden = false;
-    $('tools').hidden = false;
+    $('writer').hidden = $('invitation').hidden = false;
+    $('tools').hidden = $('privacy').hidden = document.querySelector('.toolbar').hidden = false;
     note.readOnly = false;
-    note.focus();
   }
-  $('shred').addEventListener('click', () => send('shred'));
-  $('mail').addEventListener('click', () => send('mail'));
-  $('again').addEventListener('click', reset);
-  $('anew').addEventListener('click', reset);
+  window.addEventListener('pagehide',() => { erase(); reset(); });
+  $('edit').onclick = $('again').onclick = $('anew').onclick = () => {
+    reset();
+    $('writer').scrollIntoView({block:'nearest'});
+  };
+  $('mail').onclick = send;
   $('save').addEventListener('click', () => {
     if (!currentLetter) return;
     exportHealingCard({
