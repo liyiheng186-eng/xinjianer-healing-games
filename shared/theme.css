@@ -9,6 +9,10 @@
   --line: #e7e2d9;
   --muted: #766f68;
   --shadow: 0 8px 26px rgba(74,60,41,.055), 0 2px 5px rgba(74,60,41,.025);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --serif: "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
   --sans: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 }
@@ -17,7 +21,8 @@
 html { background:var(--paper); -webkit-text-size-adjust:100%; }
 body {
   color:var(--ink); margin:0; font:16px/1.65 var(--sans); min-height:100vh; min-height:100svh;
-  display:flex; flex-direction:column; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:flex; flex-direction:column;
+  padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 body[data-game] {
   background:radial-gradient(ellipse at 12% 10%, #f1f2e982, transparent 48%),
@@ -83,13 +88,18 @@ input:not([type=range]):focus, textarea:focus { outline:none; border-color:var(-
 body:has(.xj-modal[open]) { overflow:hidden; }
 .xj-modal {
   width:min(460px,92vw); border:1px solid #f5eee3; border-radius:25px; margin:auto;
-  background:#fffdf8; color:var(--ink); box-shadow:0 28px 90px #3f332d26; max-height:90vh; max-height:90dvh;
+  /* 原生 dialog 和回退弹层都相对视口定位，需单独避开刘海和手势区域。 */
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+  max-height:90vh;
+  max-height:min(90dvh,100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  background:#fffdf8; color:var(--ink); box-shadow:0 28px 90px #3f332d26;
   padding:28px; overscroll-behavior:contain; overflow:auto;
 }
 .xj-modal:not([open]) { display:none; }
 .xj-modal[open] { animation:xj-appear .28s ease-out; }
 .xj-modal::backdrop { background:rgba(48,46,40,.35); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
-.xj-modal.fallback { position:fixed; inset:0; z-index:1000; box-shadow:0 0 0 100vmax #332d2666; }
+.xj-modal.fallback { position:fixed; z-index:1000; box-shadow:0 0 0 100vmax #332d2666; }
 .xj-modal .icon-btn { position:absolute; top:16px; right:16px; }
 .xj-modal h2 { color:var(--green); font-size:24px; margin:0 32px 12px 0; }
 .xj-modal p { font-size:14px; color:var(--muted); }
@@ -107,9 +117,9 @@ body:has(.xj-modal[open]) { overflow:hidden; }
 .preview img { max-height:62vh; display:block; margin:0 auto 12px; border-radius:9px; box-shadow:var(--shadow); -webkit-touch-callout:default; }
 .preview .actions { margin-top:12px; }
 .xj-toast {
-  position:fixed; bottom:calc(30px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  position:fixed; bottom:calc(30px + var(--safe-bottom)); left:var(--safe-left); right:var(--safe-right); margin-inline:auto;
   padding:10px 20px; color:white; border-radius:18px; background:#3e5148; z-index:1001;
-  font-size:14px; width:max-content; max-width:90%; pointer-events:none;
+  font-size:14px; width:max-content; max-width:calc(90% - var(--safe-left) - var(--safe-right)); pointer-events:none;
 }
 @keyframes xj-appear { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @media(max-width:700px) {

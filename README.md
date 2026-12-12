@@ -16,5 +16,20 @@
 5. `games/05-mind-untangle/` — **停止内耗**：思维松绑小测试与翻转护身符
 
 ## 如何使用
-- 直接双击根目录 `index.html` 在浏览器中打开，或通过静态服务器托管（如 GitHub Pages、Vercel、Netlify）。
+- **电脑本地体验**可直接双击根目录 `index.html`。本地文件模式保留游戏功能，隐藏安装入口，不加载 PWA 清单或注册 Service Worker。
+- **手机桌面安装**需要先将整个目录放在同一个 [HTTPS 静态站点](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) 上，保留目录结构。开发时可在本机使用 localhost 或 127.0.0.1。
 - 后续想用 Codex 扩展更多小游戏，直接参考 [CODEX_PROMPTS.md](./CODEX_PROMPTS.md) 中的提示词模板。
+
+### 添加到手机桌面
+
+打开站点首页，点「随心选一个」旁的「添加到桌面」。
+
+- **iPhone** 用 Safari 打开，点「分享」→「添加到主屏幕」。若有「作为网页 App 打开」，保持开启并点「添加」。找不到分享按钮时可先打开页面菜单，详见 [Apple 安装指引](https://support.apple.com/zh-cn/guide/iphone/iphea86e5236/ios)。
+- **Android 或电脑** 在支持安装的浏览器中按系统弹窗确认。没有弹窗时，可在浏览器菜单查找「安装应用」或「添加到主屏幕」。
+- **微信** 先点右上角「···」，选择在浏览器打开。
+
+首次从桌面打开时请保持联网，让首页、全部游戏和插画完成缓存。之后断网也能打开，AI 深度解读会回退到本地文案。清除站点数据后需重新联网缓存。
+
+### 更新离线内容
+
+改动页面、脚本、样式、图标或插画时，请同步递增 `sw.js` 中的 `CACHE_VERSION`。新增游戏或素材需一起更新预缓存列表。新版缓存完成后，关闭该站点的所有标签页和桌面应用，再打开即可使用新版。

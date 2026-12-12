@@ -78,6 +78,105 @@ const GAMES_REGISTRY = [
     }
   }
 
+  // 本地双击时清单留在 template 内，避免浏览器从 file:// 发起跨域请求。
+  if (/^https?:$/.test(location.protocol)) {
+    const manifest = document.getElementById('app-manifest');
+    const install = document.getElementById('install');
+    const standalone = matchMedia('(display-mode: standalone)');
+    const inApp = () => standalone.matches || navigator.standalone === true;
+    if (install) setupInstall(install, standalone, inApp);
+    if (manifest) manifest.replaceWith(manifest.content);
+
+    if (window.isSecureContext && 'serviceWorker' in navigator) {
+      // 以 shared/core.js 为基准，直接从游戏进入或部署到子目录时也能覆盖整个项目。
+      const worker = new URL('../sw.js', document.currentScript.src);
+      const firstLaunch = inApp() && navigator.serviceWorker.controller?.scriptURL !== worker.href;
+      const failed = () => showToast('这次没能保存小游戏，请联网后重新打开');
+      navigator.serviceWorker.register(worker).then(registration => {
+        if (!firstLaunch) return;
+        // 注册成功时预缓存可能还没完成。安装失败时 ready 不会拒绝，需观察实际状态。
+        const pending = registration.active || registration.installing || registration.waiting;
+        if (!pending) return failed();
+        function checkState() {
+          if (pending.state === 'activated') showToast('小游戏已保存，离线也可以玩了');
+          else if (pending.state === 'redundant') failed();
+          else return;
+          pending.removeEventListener('statechange', checkState);
+        }
+        pending.addEventListener('statechange', checkState);
+        checkState();
+      }).catch(() => {
+        if (firstLaunch) failed();
+      });
+    }
+  }
+
+  function setupInstall(button, standalone, inApp) {
+    const ua = navigator.userAgent;
+    const wechat = /MicroMessenger/i.test(ua);
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    let promptEvent;
+    let installed = false;
+    let guide;
+    function update() {
+      button.hidden = installed || inApp();
+      if (button.hidden && guide?.open) hide(guide);
+    }
+    update();
+    standalone.addEventListener?.('change', update);
+    window.addEventListener('pageshow', update);
+    window.addEventListener('appinstalled', () => {
+      installed = true;
+      promptEvent = null;
+      update();
+    });
+    window.addEventListener('beforeinstallprompt', event => {
+      if (wechat || inApp()) return;
+      event.preventDefault();
+      promptEvent = event;
+    });
+    button.addEventListener('click', async () => {
+      if (promptEvent) {
+        // 事件只能用一次，且 prompt 必须直接由用户手势触发。
+        const event = promptEvent;
+        promptEvent = null;
+        button.disabled = true;
+        try {
+          await event.prompt();
+          const choice = await event.userChoice;
+          if (choice?.outcome === 'accepted') button.hidden = true;
+          return;
+        } catch { /* 系统弹窗不可用时，继续展示手动添加方法。 */ }
+        finally { button.disabled = false; }
+      }
+      if (!guide) {
+        guide = modal('xj-install', `
+          <button class="icon-btn" type="button" data-close aria-label="关闭指引">${closeIcon}</button>
+          <h2 id="xj-install-heading">把心尖儿放在手边</h2>
+          ${installInstructions(wechat, ios)}
+          <div class="actions"><button type="button" class="btn primary" data-close>知道了</button></div>`);
+        guide.addEventListener('close', () => button.focus({preventScroll:true}));
+      }
+      show(guide);
+    });
+  }
+
+  function installInstructions(wechat, ios) {
+    if (wechat) return '<p class="install-note">点右上角 ··· 选择在浏览器打开，即可一键添加到手机桌面。</p>';
+    if (!window.isSecureContext) return '<p class="install-note">请用 HTTPS 网址打开，再添加到桌面。现在也可以直接玩。</p>';
+    if (ios) return `
+      <ol class="install-steps">
+        <li>${svg('<path d="M8 9H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3M12 15V2m-4 4 4-4 4 4"/>')}
+          <div><strong>1. 轻点底部的「分享」</strong><p>找不到时，先点 Safari 的「···」。</p></div>
+        </li>
+        <li>${svg('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>')}
+          <div><strong>2. 选择「添加到主屏幕」</strong><p>如果有「作为网页 App 打开」选项，请开启它，再点「添加」。</p></div>
+        </li>
+      </ol>
+      <p>首次从桌面打开时，请联网保存小游戏。</p>`;
+    return '<p class="install-note">打开浏览器菜单，选择「安装应用」或「添加到主屏幕」。如果没有这些选项，可以用 Chrome 或 Edge 打开试试。</p>';
+  }
+
   const care = modal('xj-care',`
     <h2 id="xj-care-heading">先停一停，我在这里</h2>
     <p>谢谢你愿意说出来。你不用一个人扛着。可以先去一个有人陪伴的地方，告诉信任的人「我现在很难受，能陪我一会儿吗？」</p>

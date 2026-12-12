@@ -115,3 +115,18 @@
 2. 支持手机竖屏与电脑端，结果页支持导出带“心尖儿”落款的 PNG 分享卡片。
 3. 不要改动其他已完成的子游戏目录。
 ```
+
+---
+
+## 将项目升级为手机桌面小应用（PWA）的 Codex 提示词
+
+```text
+请在当前「心尖儿 · 心理疗愈互动空间」静态项目内实现或更新 PWA。先检查首页、GAMES_REGISTRY、游戏目录和现有缓存，保留原玩法、本地文案、隐私保护与分享卡功能。保持双击可用，无需构建，不要自行部署。
+
+1. 沿用 shared/core.js 的双叶托心徽标，使用暖米白 #FAF7F2、鼠尾草绿 #7A9A8B 和柔杏桃 #E6B89C。导出 shared/icons/icon-192.png、icon-512.png、apple-touch-icon.png，分别为 192、512、180 像素正方形。米白底铺满、不透明、不预切圆角，图案放在居中的安全圆内。
+2. 根目录 manifest.json 使用 name「心尖儿 · 心理疗愈空间」、short_name「心尖儿」、start_url「./index.html」、scope「./」、display「standalone」。background_color 和 theme_color 都用 #FAF7F2，引用三种图标并适配 Android 的 maskable 裁切。
+3. 在首页及 games 下每个 index.html 的 head 中按相对路径接入清单与 apple-touch-icon，设置 viewport-fit=cover、theme-color=#FAF7F2、mobile-web-app-capable=yes、apple-mobile-web-app-capable=yes、apple-mobile-web-app-status-bar-style=default 和 apple-mobile-web-app-title=心尖儿。清单链接放在 template 中，仅在 HTTP(S) 下移入 head。shared/theme.css 为页面、弹窗和底部提示留出四边安全区。
+4. 根目录 sw.js 用缓存优先策略，按作用域和版本区分缓存。预缓存首页、全部游戏入口、清单、shared/theme.css、shared/core.js 和 shared/art/、shared/icons/ 下的全部资源。仅处理清单内的同源 GET 静态请求，放行所有外部请求、AI 接口和鉴权请求。支持子目录部署、目录入口和带分享参数的页面。更新时只清理本项目旧缓存。增删游戏或资源要同步更新预缓存列表，每次修改缓存内容都要递增 CACHE_VERSION。
+5. shared/core.js 仅在安全的 HTTP(S) 环境下注册项目根目录的 sw.js。首页保留轻量的「添加到桌面」按钮，file://、standalone 模式及安装成功后隐藏。收到 beforeinstallprompt 后由点击唤起原生安装。iPhone Safari 显示带分享与加号图标的两步指引，微信提示「点右上角 ··· 选择在浏览器打开，即可一键添加到手机桌面」。其他浏览器给出手动方法。不要在打开首页时自动弹窗。
+6. 用脚本检查 JSON、JS、所有页面的 HTML 与内联脚本、相对路径、PNG 尺寸和透明度。测试六页本地双击无报错。从 HTTPS 或 localhost 首次联网打开首页，等 Service Worker 激活，断网重开并依次进入五个之前未访问的游戏。验证 AI 离线回退、安装取消与已安装状态。分别列出脚本模拟、浏览器实测及真机验证结果，未验证的明确说明。
+```
