@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>情绪调色盘：此刻心情配方 · 心尖儿</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .palette { overflow: hidden; position: relative; }
+  .bowl {
+    height: clamp(160px, 25vh, 232px);
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    margin: -10px auto 14px;
+  }
+  .bowl::before {
+    content: "";
+    position: absolute;
+    inset: -55px -60px -8px;
+    background: radial-gradient(closest-side, var(--mix), transparent);
+    opacity: .38;
+    z-index: -1;
+  }
+  .bowl::after {
+    content: "";
+    width: 44%;
+    position: absolute;
+    height: 13%;
+    bottom: -1%;
+    z-index: -1;
+    background: radial-gradient(ellipse, var(--mix), transparent 68%);
+    opacity: .6;
+    filter: blur(5px);
+  }
+  .stars { width: min(100%,435px); height: 100%; position: absolute; overflow: visible; }
+  .orb {
+    width: clamp(132px, 20vh, 188px);
+    aspect-ratio: 1;
+    position: relative;
+    border-radius: 50%;
+    background: var(--mix);
+    box-shadow: inset 1px 3px 5px #fff9, 0 4px 16px #865c4512;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform .3s;
+  }
+  .orb::before, .orb::after, .orb i, .orb span {
+    content: "";
+    border-radius: inherit;
+    position: absolute;
+    inset: 0;
+  }
+  .orb::before {
+    inset: -19%;
+    background:
+      radial-gradient(ellipse 54% 51% at 38% 14%, var(--a), transparent),
+      radial-gradient(ellipse 46% 62% at 95% 68%, var(--b), transparent),
+      radial-gradient(ellipse 68% 44% at 23% 80%, var(--c), transparent);
+    animation: flow 27s linear infinite;
+  }
+  .orb i {
+    inset: -6%;
+    background:
+      radial-gradient(ellipse 52% 48% at 30% 40%, var(--d), transparent),
+      radial-gradient(ellipse 51% 50% at 73% 35%, var(--e), transparent),
+      radial-gradient(ellipse 55% 54% at 48% 77%, var(--f), transparent);
+    animation: flow 18s linear infinite reverse;
+  }
+  .orb span {
+    background: url("../../shared/art/02.png") 48% 25% / 179% 123%;
+    opacity: var(--wash);
+  }
+  .orb::after {
+    background:
+      radial-gradient(ellipse 6% 4% at 35% 14%, #ffffffe0, transparent),
+      radial-gradient(ellipse 18% 25% at 22% 18%, #fffd, transparent),
+      radial-gradient(ellipse 5% 6% at 76% 85%, #fffc, transparent),
+      radial-gradient(ellipse 32% 16% at 55% 83%, #fff7, transparent),
+      radial-gradient(circle at 50% 50%, transparent 54%, #fff5 64%, #fffa 67%, transparent 71%);
+    box-shadow: inset 0 -6px 12px #574d7722, inset 0 0 3px #fff;
+  }
+  @keyframes flow { to { transform: rotate(360deg) } }
+  .mix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px clamp(22px,6vw,52px); }
+  .mix-grid label { display: grid; gap: 2px; cursor: pointer; }
+  .amount { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .amount::before { content: ""; width: 12px; height: 12px; border-radius: 42% 55% 48% 45%; background: var(--tone); }
+  .amount output { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-left: auto; }
+  .palette input[type=range] {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+    height: 30px;
+    cursor: pointer;
+    background: linear-gradient(to right,var(--tone) var(--amount),#edeae5 var(--amount)) center / 100% 5px no-repeat;
+    border-radius: 0;
+    touch-action: pan-y;
+  }
+  .palette input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--tone);
+    border: 3px solid white;
+    box-shadow: 0 1px 5px #41352c36;
+  }
+  .palette input[type=range]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--tone);
+    border: 3px solid white;
+    box-shadow: 0 1px 5px #41352c36;
+  }
+  .trigger { display: block; margin: 15px 0 8px; font-size: 14px; }
+  .trigger .muted, .privacy { font-size: 12px; }
+  .privacy { margin: 6px 0 0; }
+  #blend { min-width: min(100%, 228px); }
+  .week { margin: 26px 0 0; text-align: center; }
+  .week h2 { font-size: 18px; margin: 0; font-family: var(--serif); }
+  #history { display: flex; max-width: 460px; justify-content: space-between; margin: 18px auto 8px; }
+  #history span { min-width: 32px; font-size: 12px; color: var(--muted); }
+  #history span::before { content: ""; display: block; margin: 0 auto 7px; width: 28px; height: 28px; border-radius: 50%; background: var(--sample); border: 1px dashed #cec8bc; }
+  #history .recorded::before { border: 1px solid #fff; box-shadow: inset 2px 2px 4px #fff7, 0 1px 4px #60534923; }
+  #history span:last-child { color: var(--green); font-weight: bold; }
+  #storage { font-size: 12px; margin: 0; }
+  #recipe { text-align: center; }
+  #recipe h2 { margin: 0 0 22px; font: 600 clamp(22px,4vw,29px)/1.4 var(--serif); }
+  #bars { gap: 10px 26px; }
+  #bars .amount { font-size: 14px; gap: 6px; }
+  #bars .amount::before { display: none; }
+  #bars i { flex: 1; height: 6px; border-radius: 7px; background: linear-gradient(to right,var(--tone) var(--amount),#edeae5 var(--amount)); }
+  #bars output { width: 39px; text-align: right; }
+  #response { line-height: 1.95; text-align: left; margin: 22px auto; overflow-wrap: anywhere; }
+  #pace { color: var(--green); margin: 0 auto 14px; font-size: 14px; }
+  #pace b { font-family: var(--serif); font-size: 22px; font-weight: 500; margin-right: 10px; }
+  #guide { margin: 0 auto; }
+  .breathing .orb { box-shadow: 0 0 0 10px #fff6, 0 0 2px 11px var(--mix), 0 0 0 21px #fffa, 0 0 1px 22px var(--mix), 0 0 42px 18px var(--mix); }
+  .breathing .stars { opacity: .28; }
+  .breathing .bowl::after { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .orb::before, .orb i { animation: none; }
+    .breathing .orb { transform: scale(.84) !important; }
+  }
+  @media (max-width: 440px) {
+    #bars { grid-template-columns: 1fr; gap: 5px; }
+    .amount { gap: 5px; }
+    #recipe .actions { gap: 8px; }
+    #recipe .actions .btn { padding-inline: 14px; }
+  }
+</style>
+</head>
+<body data-game="02">
+<main class="game-shell">
+  <header class="game-heading">
+    <h1>情绪调色盘</h1>
+    <p>拖动色彩，调一杯只属于此刻的心情。</p>
+  </header>
+  <section class="panel palette" id="palette">
+    <div class="bowl" id="bowl" aria-hidden="true">
+      <svg class="stars" viewBox="0 0 420 216" fill="none">
+        <defs><path id="star" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10Z"/></defs>
+        <g stroke="#be9d77" stroke-width=".85" opacity=".58">
+          <path d="M104 144 C-111 147 313 21 382 66 Q407 85 318 109" stroke-dasharray="1.2 4"/>
+          <path d="M67 108 C-3 141 56 190 212 144 S404 69 338 75"/>
+        </g>
+        <g fill="#deb481">
+          <use href="#star" x="72" y="72"/><use href="#star" x="345" y="139"/>
+          <use href="#star" transform="translate(319 47) scale(.66)"/>
+          <use href="#star" transform="translate(99 164) scale(.45)"/>
+          <circle cx="117" cy="45" r="2"/><circle cx="311" cy="162" r="2"/>
+          <circle cx="86" cy="152" r="3.6"/><circle cx="375" cy="73" r="2.5"/>
+        </g>
+      </svg>
+      <div class="orb" id="orb"><i></i><span></span></div>
+    </div>
+    <form id="mix" autocomplete="off">
+      <div class="mix-grid" id="sliders"></div>
+      <label class="trigger" for="trigger">是什么触发了此刻的心情？<span class="muted">（选填）</span></label>
+      <input type="text" id="trigger" maxlength="150" placeholder="今天有件小事，我想说说……">
+      <p class="muted privacy" id="privacy"></p>
+      <div class="actions">
+        <button class="btn primary" id="blend" type="submit">调制此刻配方</button>
+      </div>
+    </form>
+    <section id="recipe" hidden>
+      <h2 tabindex="-1" id="name"></h2>
+      <div class="mix-grid" id="bars" aria-label="此刻的六种情绪浓度"></div>
+      <p id="response"></p>
+      <p id="pace" hidden><b id="instruction" aria-live="polite"></b><span id="seconds"></span></p>
+      <button class="btn secondary" id="guide">开启 30 秒柔光呼吸</button>
+      <div class="actions">
+        <button class="btn primary" id="save">保存配方卡 PNG</button>
+        <button class="btn ghost" id="again">再调一杯</button>
+      </div>
+    </section>
+  </section>
+  <section class="week">
+    <h2>七天色彩轨迹</h2>
+    <div id="history"></div>
+    <p class="muted" id="storage">只在本机保留每天最后调出的颜色</p>
+  </section>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const tones = [
+    {label:'疲惫', color:'#8FA5C4', start:34, mist:'将睡未睡的', note:'蓝莓晚风', feeling:'哪怕今天没做多少事，累也是真实的。能歇一会儿的那个时刻，不用等到所有事都完成。'},
+    {label:'委屈', color:'#B299C6', start:12, mist:'沾着细雨的', note:'紫藤花信', feeling:'有些话当时没能说完，心里就一直酸酸的。想听到一句「我明白你的意思」，是很自然的愿望。'},
+    {label:'焦虑', color:'#E48F75', start:23, mist:'轻轻晃动的', note:'橘子汽水', feeling:'心里好像有很多扇门，每一扇后面都藏着一个「万一」。答案还没来的这段时间，确实很难等。'},
+    {label:'期待', color:'#E4B65A', start:48, mist:'刚刚破晓的', note:'蜂蜜晨光', feeling:'想着还没发生的那件事，心里就有了一点亮光。即使结果未定，眼下这份盼头也值得慢慢品尝。'},
+    {label:'松弛', color:'#6EB6A2', start:58, mist:'被风吹过的', note:'薄荷浅湾', feeling:'好像终于有了一小段不用赶路的时间。能安静地待一会儿，任思绪走到哪里都好。'},
+    {label:'被爱', color:'#E998AA', start:40, mist:'带着余温的', note:'蜜桃月色', feeling:'心里有一处柔软的地方被照顾到了。这样的暖意可以多留一会儿，不用急着想该怎样回报。'}
+  ];
+  const sliders = tones.map(({label, color, start}, i) => {
+    const row = document.createElement('label');
+    row.style.setProperty('--tone', color);
+    row.innerHTML = '<span class="amount">' + label + '<output></output></span>' +
+      '<input type="range" min="0" max="100" step="1" value="' + start + '" aria-label="' + label + '">';
+    $('sliders').appendChild(row);
+    const control = row.querySelector('input');
+    control.addEventListener('input', () => { if (!checkSafetyCrisis(control.value)) paint(); });
+    return control;
+  });
+  function privacy() {
+    $('privacy').textContent = isAIEnabled()
+      ? 'AI 只接收浓度与话题类别，原句留在本页。'
+      : '原句只用于本次调色，不会保存或上传。';
+  }
+  window.addEventListener('healing-settings', privacy);
+  privacy();
+
+  // Mix a base colour for the history dot and six separately flowing pigments for the live orb.
+  function paint() {
+    const values = sliders.map(el => Number(el.value));
+    const total = values.reduce((a,b) => a+b, 0);
+    const rgb = [1,3,5].map((offset, j) => {
+      const sum = tones.reduce((n,t,i) => n + parseInt(t.color.slice(offset,offset+2),16) * values[i], 0);
+      return Math.round((sum + [244,235,225][j]*22) / (total + 22));
+    });
+    const mix = '#' + rgb.map(n => n.toString(16).padStart(2,'0')).join('');
+    $('bowl').style.setProperty('--mix', mix);
+    $('orb').style.setProperty('--wash', total ? .72 * (1-Math.max(...values)/total) : 0);
+    sliders.forEach((slider,i) => {
+      const label = slider.parentElement;
+      const value = values[i] + '%';
+      label.style.setProperty('--amount',value);
+      label.querySelector('output').value = value;
+      slider.setAttribute('aria-valuetext', value);
+      const opacity = Math.round(Math.sqrt(values[i]/100)*255).toString(16).padStart(2,'0');
+      $('orb').style.setProperty('--' + 'abcdef'[i],tones[i].color + opacity);
+    });
+    return { values, mix, total };
+  }
+  paint();
+
+  const historyKey = 'xje.palette.days.v1';
+  const localDate = date => [date.getFullYear(), date.getMonth()+1, date.getDate()].join('-');
+  let cache = {};
+  function history(todayColor) {
+    let saved = cache;
+    let available = true;
+    try {
+      const data = JSON.parse(localStorage.getItem(historyKey) || '{}');
+      if (data && typeof data === 'object') saved = data;
+    } catch { available = false; }
+    const today = new Date();
+    const week = {};
+    $('history').textContent = '';
+    for (let offset = 6; offset >= 0; offset--) {
+      const date = new Date(today.getFullYear(),today.getMonth(),today.getDate()-offset);
+      const key = localDate(date);
+      const color = offset === 0 && todayColor ? todayColor : saved[key];
+      const dot = document.createElement('span');
+      dot.textContent = offset ? (date.getMonth()+1) + '/' + date.getDate() : '今天';
+      if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) {
+        week[key] = color;
+        dot.className = 'recorded';
+        dot.style.setProperty('--sample', color);
+        dot.title = color.toUpperCase();
+      }
+      dot.setAttribute('aria-label', dot.textContent + (week[key] ? ' ' + week[key] : ' 未调色'));
+      $('history').appendChild(dot);
+    }
+    cache = week;
+    if (available) {
+      try { localStorage.setItem(historyKey,JSON.stringify(week)); }
+      catch { available = false; }
+    }
+    if (!available) $('storage').textContent = '浏览器未开放本地保存，这次的颜色只在本页显示。';
+  }
+  history();
+  const contexts = [
+    [/工作|老板|上司|同事|项目|加班|客户|上班|开会|任务/, '工作', '从工作里抽身的时候，心情常常还停在刚才的场景里。'],
+    [/朋友|微信|消息|恋爱|伴侣|恋人|男友|女友|分手|吵架|对象|关系/, '相处', '在意一个人时，一点小小的互动也会在心里停留很久。'],
+    [/亲人|家里|爸爸|妈妈|家人|孩子|父母/, '家庭', '家人之间的点滴，有时会牵动心里好几个地方。'],
+    [/考试|读书|上学|作业|学习|论文|成绩/, '学业', '课业之外，还有你今天真实的感受。两件事都值得留心。']
+  ];
+  function describe({values,total}, trigger) {
+    const [first, second] = values.map((_,i) => i).sort((a,b) => values[b]-values[a]);
+    const topic = contexts.find(([test]) => test.test(trigger));
+    const name = total === 0 ? '未落笔的云朵' :
+      (values[first] < 12 ? '淡淡的' : values[second] ? tones[second].mist : '纯粹的') + tones[first].note;
+    let text = topic ? topic[2] : '';
+    if (!total) text += '六种颜色都留白了。也许暂时没有合适的词，也许只是想安静一会儿。这里也有空白的位置。';
+    else if (values[first] < 12) text += '今天的颜色都很浅。那些若有若无、还说不清的感受，也可以先停在这里，等你有空再看一眼。';
+    else {
+      if (values[second] >= values[first]*.6) {
+        text += '「' + tones[first].label + '」和「' + tones[second].label + '」挨得很近，它们可以同时在场。';
+      }
+      text += tones[first].feeling;
+    }
+    return {name, topic:topic ? topic[1] : '未分类', text};
+  }
+  let result;
+  $('mix').addEventListener('submit', async event => {
+    event.preventDefault();
+    const trigger = $('trigger').value.trim();
+    if ($('blend').disabled || checkSafetyCrisis(trigger) || sliders.some(s => checkSafetyCrisis(s.value))) return;
+    const data = paint();
+    const local = describe(data, trigger);
+    const composition = tones.map((tone,i) => tone.label + data.values[i] + '%').join('、');
+    const fields = [...sliders,$('trigger'),$('blend')];
+    fields.forEach(el => el.disabled = true);
+    $('blend').textContent = '正在调色…';
+    const answer = await askHealingAI(
+      '请为一份心情调色配方写一段 60 至 100 字的中文共情回应。理解浓度最高的两种感受，如果全为零就允许留白。只写正文，不用标题，不说教，不诊断，不编造经历，不替对方下结论。',
+      composition + '。话题类别为' + local.topic + '。', () => local.text);
+    fields.forEach(el => el.disabled = false);
+    $('blend').textContent = '调制此刻配方';
+    if (!answer) return;
+    const text = typeof answer === 'string' && answer.length <= 160 && answer.trim().length >= 12 ? answer.trim() : local.text;
+    result = {...data, name:local.name, text};
+    $('name').textContent = result.name;
+    $('response').textContent = text;
+    $('bars').textContent = '';
+    tones.forEach((tone,i) => {
+      const amount = document.createElement('div');
+      amount.className = 'amount';
+      amount.style.setProperty('--tone',tone.color);
+      amount.style.setProperty('--amount',data.values[i] + '%');
+      amount.innerHTML = tone.label + '<i></i><output>' + data.values[i] + '%</output>';
+      $('bars').appendChild(amount);
+    });
+    history(data.mix);
+    $('trigger').value = '';
+    $('mix').hidden = true;
+    $('recipe').hidden = false;
+    $('name').focus({preventScroll:true});
+    $('palette').scrollIntoView({block:'nearest'});
+  });
+
+  let timer;
+  function stopBreath(done) {
+    clearInterval(timer);
+    timer = null;
+    $('palette').classList.remove('breathing');
+    $('orb').style.transform = '';
+    $('guide').textContent = '开启 30 秒柔光呼吸';
+    $('pace').hidden = !done;
+    $('instruction').textContent = done ? '回到自己的节奏' : '';
+    $('seconds').textContent = '';
+  }
+  $('guide').addEventListener('click', () => {
+    if (timer) return stopBreath(false);
+    $('guide').textContent = '结束呼吸引导';
+    $('palette').classList.add('breathing');
+    $('pace').hidden = false;
+    $('palette').scrollIntoView({block:'start', behavior:'smooth'});
+    const started = performance.now();
+    // Two seconds to settle, then two full rounds of 4 + 4 + 6 seconds.
+    function step() {
+      const elapsed = (performance.now()-started)/1000;
+      if (elapsed >= 30) return stopBreath(true);
+      const t = (elapsed-2) % 14;
+      const label = t < 0 ? '准备好，量力而行' : t < 4 ? '轻轻吸气' : t < 8 ? '自在停留' : '慢慢呼气';
+      const fraction = t < 0 ? 0 : t < 4 ? t/4 : t < 8 ? 1 : (14-t)/6;
+      $('orb').style.transform = 'scale(' + (.54 + .40*(1-Math.cos(fraction*Math.PI))/2) + ')';
+      if ($('instruction').textContent !== label) $('instruction').textContent = label;
+      $('seconds').textContent = '还剩 ' + Math.ceil(30-elapsed) + ' 秒';
+    }
+    step();
+    timer = setInterval(step,80);
+  });
+  $('again').addEventListener('click', () => {
+    stopBreath(false);
+    $('recipe').hidden = true;
+    $('mix').hidden = false;
+    sliders[0].focus({preventScroll:true});
+    $('palette').scrollIntoView({block:'nearest'});
+  });
+
+  function drawMix(ctx,x,y,w,h) {
+    const {mix,values} = result;
+    ctx.save();
+    ctx.translate(x,y);
+    const center = 105, r = 86;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(center,h/2,r,0,2*Math.PI);
+    ctx.clip();
+    ctx.fillStyle = mix;
+    ctx.fillRect(0,0,220,h);
+    tones.forEach((tone,i) => {
+      const angle = i*Math.PI/3;
+      const a = center + 60*Math.cos(angle), b = h/2 + 60*Math.sin(angle);
+      const wash = ctx.createRadialGradient(a,b,0,a,b,102);
+      wash.addColorStop(0,tone.color);
+      wash.addColorStop(1,tone.color+'00');
+      ctx.globalAlpha = Math.sqrt(values[i]/100);
+      ctx.fillStyle = wash;
+      ctx.fillRect(0,0,220,h);
+    });
+    ctx.globalAlpha = 1;
+    const light = ctx.createRadialGradient(69,h/2-46,0,69,h/2-46,56);
+    light.addColorStop(0,'#fff');
+    light.addColorStop(1,'#ffffff00');
+    ctx.fillStyle = light;
+    ctx.fillRect(0,0,220,h);
+    ctx.restore();
+    ctx.font = '21px sans-serif';
+    ctx.textBaseline = 'middle';
+    tones.forEach((tone,i) => {
+      const cy = (i+.5)*h/6;
+      ctx.fillStyle = '#504a45';
+      ctx.textAlign = 'left';
+      ctx.fillText(tone.label,234,cy);
+      ctx.textAlign = 'right';
+      ctx.fillText(values[i] + '%',w,cy);
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      const bar = (value,color) => {
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(298,cy);
+        ctx.lineTo(298 + (w-380)*value/100,cy);
+        ctx.stroke();
+      };
+      bar(100,'#edeae5');
+      if (values[i]) bar(values[i],tone.color);
+    });
+    ctx.restore();
+  }
+  $('save').addEventListener('click', () => {
+    if (!result) return;
+    exportHealingCard({kicker:'此刻心情配方', title:result.name, accent:result.mix,
+      art:drawMix, artHeight:240, sections:[{text:result.text}], filename:'心尖儿-心情配方'});
+  });
+})();
+</script>
+</body>
+</html>

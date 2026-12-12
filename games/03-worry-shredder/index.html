@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>烦恼碎纸机 &amp; 温柔回信 · 心尖儿</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .desk { max-width: 650px; margin: 0 auto; }
+  .desk h1 { font-size: clamp(23px, 5.7vw, 34px); }
+  .hand { font-family: "Kaiti SC", "STKaiti", "KaiTi", var(--serif); }
+  .stage { position: relative; isolation: isolate; margin-bottom: 16px; }
+  .slot { padding: 24px 5% 12px; }
+  .paper {
+    position: relative;
+    padding: 26px clamp(17px, 5vw, 38px) 19px;
+    color: #58473c;
+    background: linear-gradient(121deg, #fffaf0 14%, #fff5e1 75%, #faecd2);
+    border-radius: 5px 3px 13px 4px;
+    border: 1px solid #e9d8bc;
+    box-shadow: 0 13px 24px -15px #8362394d, 0 2px 3px #60442b0a;
+  }
+  .paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.09' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 114px;
+    height: 30px;
+    transform: translateX(-50%) rotate(-5deg);
+    background: repeating-linear-gradient(45deg, transparent 0 7px, #fff3 7px 11px), #a9bbaa99;
+    clip-path: polygon(0 0,100% 0,98% 18%,100% 33%,98% 52%,100% 70%,98% 84%,100% 100%,0 100%,2% 79%,0 64%,2% 41%,0 18%);
+  }
+  .note-top, .note-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .note-top label { font-size: 19px; letter-spacing: .04em; }
+  .note-top time, #counter { font-size: 12px; color: #8d7458; font-variant-numeric: tabular-nums; }
+  #worry {
+    display: block;
+    width: 100%;
+    height: 198px;
+    margin: 14px 0 0;
+    padding: 0 3px;
+    border: none;
+    border-radius: 0;
+    resize: none;
+    color: #56483a;
+    background: repeating-linear-gradient(to bottom, transparent 0 32px, #dfcdb2a6 32px 33px);
+    line-height: 33px;
+    font-size: 17px;
+    box-shadow: none;
+  }
+  #worry:focus { outline: 1px dashed #b795624d; outline-offset: 5px; }
+  #worry::placeholder { color: #927f69; }
+  .note-bottom { margin-top: 8px; }
+  .twig { width: 80px; height: 34px; }
+  .note-bottom .twig { transform: rotate(-6deg); }
+  .tools { display: flex; flex-direction: column; align-items: center; gap: 15px; }
+  .tools .actions { margin: 0; }
+  .tools .btn { white-space: nowrap; padding-inline: clamp(12px,3.5vw,24px); }
+  .tools .btn svg { width: 20px; height: 20px; }
+  .sound { cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); padding-block: 6px; }
+  .sound input { margin: 0; accent-color: var(--green); height: 17px; width: 17px; }
+  #privacy { display: flex; align-items: flex-start; justify-content: center; font-size: 13px; gap: 6px; line-height: 1.65; margin: 4px auto 0; text-align: left; }
+  #privacy svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 3px; }
+  #privacy span { max-width: 400px; }
+  #status { text-align: center; padding-top: 8px; }
+  #machine, #strips, #envelope { display: none; pointer-events: none; }
+  .shred { padding-bottom: 196px; }
+  .shred .slot { overflow: hidden; }
+  .shred .paper { animation: feed 1.95s cubic-bezier(.5,.04,.36,1) forwards; }
+  @keyframes feed {
+    0% {transform: translateY(0)}
+    25% {transform: translateY(8%) scaleX(.96)}
+    82% {transform: translateY(92%) scaleX(.93)}
+    100% {transform: translateY(120%) scaleX(.92)}
+  }
+  .shred #machine {
+    display: block;
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: 151px;
+    height: 49px;
+    background: linear-gradient(#b3c5ba, #94b3a6 68%, #82a394);
+    border: 1px solid #73968b;
+    border-radius: 11px 11px 18px 18px;
+    box-shadow: inset 0 3px 2px #fff7, 0 9px 18px -12px #222b;
+    animation: machine 3.35s both;
+  }
+  #machine::before, #machine::after { content: ""; position: absolute; }
+  #machine::before { left: 5%; right: 5%; top: 9px; height: 6px; border-radius: 8px; background: #3d5a52; box-shadow: 0 2px 1px #fff7; }
+  #machine::after { width: 6px; height: 6px; top: 26px; right: 6%; border-radius: 50%; background: #e6ffba; box-shadow: 0 0 8px #daffbb; }
+  @keyframes machine { 0%,100% {opacity: 0; transform: translateY(20px)} 10%,80% {opacity: 1; transform: none} }
+  .shred #strips {
+    display: flex;
+    overflow: hidden;
+    position: absolute;
+    top: calc(100% - 159px);
+    left: 0;
+    width: 100%;
+    height: 183px;
+    padding: 0 9%;
+    justify-content: space-between;
+  }
+  #strips i {
+    flex: 0 0 3.5%;
+    height: 89px;
+    background: repeating-linear-gradient(to bottom, #fff3d8 0 18px, #eddeca 19px 20px);
+    border: 1px solid #f2e2cc;
+    box-shadow: inset 0 -20px 28px #e3b67221;
+    animation: flutter 2s var(--delay) ease-in both;
+    transform-origin: top;
+  }
+  @keyframes flutter {
+    0% {transform: translateY(-100%)}
+    52% {transform: translateY(-4%)}
+    100% {transform: translate(var(--dx),140%) rotate(var(--spin)) rotateX(38deg); opacity: 0}
+  }
+  .shred #status { position: absolute; top: 30%; width: 100%; z-index: -1; }
+  .mail .paper { animation: fold .83s ease-in both; }
+  .mail #envelope {
+    display: block;
+    position: absolute;
+    width: 50%;
+    left: 25%;
+    top: 50%;
+    filter: drop-shadow(0 12px 14px #a8624230);
+    animation: depart 1.98s ease-in-out both;
+  }
+  #flap { transform-origin: 50% 8%; animation: seal .38s .83s both; }
+  @keyframes fold {
+    0% { transform: perspective(900px) rotateX(0); opacity: 1; }
+    42% { transform: perspective(900px) rotateX(42deg) scale(.88,.77); opacity: 1; }
+    100% { transform: perspective(900px) rotateX(8deg) scale(.48,.4); opacity: 0; }
+  }
+  @keyframes seal { from { transform: scaleY(-.86) } to { transform: scaleY(1) } }
+  @keyframes depart {
+    0%,24% { transform: translateY(-45%) scale(.82); opacity: 0; }
+    43%,64% { transform: translateY(-45%); opacity: 1; }
+    72% { transform: translate(-5%,-37%) rotate(-8deg); opacity: 1; }
+    100% { transform: translate(49%,-162%) rotate(16deg) scale(.26); opacity: 0; }
+  }
+  #release { text-align: center; padding-block: 48px; }
+  #release h2 { font: 500 clamp(20px,4.2vw,26px)/1.9 var(--serif); margin: 14px 0 24px; text-wrap: balance; }
+  #letter { padding: clamp(24px,6vw,46px); font-size: clamp(18px,3.6vw,21px); line-height: 1.95; overflow-wrap: anywhere; }
+  #letter h2 { font-size: 1.08em; font-family: inherit; font-weight: 500; margin: 0; }
+  .stamp { float: right; width: clamp(52px,10vw,78px); margin: 0 0 6px 10px; border: 3px dotted #e8b990; padding: 3px; background: #fffbef; transform: rotate(6deg); mix-blend-mode: multiply; }
+  #letter p { margin: 17px 0; }
+  #letter .signature { display: flex; align-items: center; justify-content: end; gap: 8px; color: var(--green); margin: 22px 0 0; font-size: 17px; }
+  #result { animation: arrive .55s ease-out; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px) } }
+  @media (max-width: 420px) {
+    .slot { padding-left: 2%; padding-right: 2%; }
+    .tools .actions { gap: 8px; width: 100%; }
+    .tools .btn { flex: 1 0 auto; font-size: 14px; }
+    .tools .btn svg { display: none; }
+    .note-top label { font-size: 17px; }
+    #worry { height: 165px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shred .paper, .mail .paper { opacity: 0; animation: none; }
+    .shred #machine, .shred #strips, .mail #envelope { display: none; }
+    #result { animation: none; }
+  }
+</style>
+</head>
+<body data-game="03">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="branch" viewBox="0 0 100 42">
+    <path d="M3 38 Q36 20 88 15 M28 28 L15 14 M52 21 L43 12 M35 25 L57 30" fill="none" stroke="#809370" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M27 27 Q6 24 11 5 Q23 8 27 27 M31 26 Q32 11 44 12 Q47 24 31 26 M47 20 Q32 12 35 5 Q49 5 47 20 M52 21 Q57 4 72 7 Q65 19 52 21 M48 28 Q67 23 69 35 Q58 40 48 28 M65 18 Q77 9 83 24 Q73 29 65 18" fill="#7a9a8b" opacity=".81"/>
+    <g fill="#e6aa89"><circle cx="86" cy="12" r="7"/><circle cx="94" cy="18" r="4.5"/><circle cx="78" cy="5" r="3.6"/></g>
+  </symbol>
+</svg>
+<main class="game-shell desk">
+  <header class="game-heading">
+    <h1>烦恼碎纸机 &amp; 温柔回信</h1>
+    <p id="invitation">写下心里搁着的事，撕碎它，或等一封回信。</p>
+  </header>
+  <section id="writer">
+    <div class="stage" id="stage">
+      <div class="slot">
+        <div class="paper">
+          <i class="tape" aria-hidden="true"></i>
+          <div class="note-top"><label class="hand" for="worry">此刻，我想说……</label><time id="today"></time></div>
+          <textarea id="worry" class="hand" maxlength="800" rows="6" spellcheck="false" autocomplete="off" placeholder="有一件事，在心里放了好久……"></textarea>
+          <div class="note-bottom">
+            <svg class="twig" aria-hidden="true"><use href="#branch"/></svg>
+            <span id="counter">0 / 800</span>
+          </div>
+        </div>
+      </div>
+      <div id="strips" aria-hidden="true"></div>
+      <div id="machine" aria-hidden="true"></div>
+      <svg id="envelope" viewBox="0 0 260 170" aria-hidden="true" style="overflow:visible">
+        <rect x="3" y="8" width="254" height="155" rx="7" fill="#c68669"/>
+        <rect x="9" y="13" width="242" height="132" fill="#fffbeb"/>
+        <path d="M3 12L139 107L257 12V160H3Z" fill="#f0c09c"/>
+        <path d="M3 161L130 64L257 161Z" fill="#f7cfab"/>
+        <g id="flap">
+          <path d="M3 12Q3 8 10 8H250Q257 8 257 12L138 99Q130 104 122 99Z" fill="#ffe1be" stroke="#eab28e"/>
+          <circle cx="130" cy="96" r="19" fill="#b76e55"/>
+          <path d="M130 104C109 89 130 84 130 94C130 84 151 89 130 104" fill="#fff0db"/>
+        </g>
+      </svg>
+      <p id="status" role="status" class="muted" hidden></p>
+    </div>
+    <div class="tools" id="tools">
+      <div class="actions">
+        <button class="btn secondary" id="shred">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10V3H19V10 M2 10H22V15H2Z M5 17V20 M10 17V22 M14 17V20 M19 17V22 M9 7H15"/></svg>
+          放进碎纸机
+        </button>
+        <button class="btn primary" id="mail">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 6L12 13L21 6"/></svg>
+          寄给心尖儿回信
+        </button>
+      </div>
+      <label class="sound"><input type="checkbox" id="rustle">碎纸时播放轻柔沙沙声</label>
+    </div>
+    <p class="muted" id="privacy">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0V10M12 15V18"/></svg>
+      <span id="privacyText"></span>
+    </p>
+  </section>
+  <section id="result" hidden>
+    <section id="release" class="panel" hidden>
+      <svg class="twig" aria-hidden="true"><use href="#branch"/></svg>
+      <h2 tabindex="-1">这件事已经留在刚才，<wbr>你现在可以轻一点了</h2>
+      <button class="btn primary" id="anew">再写一张</button>
+    </section>
+    <section id="received" hidden>
+      <article class="paper hand" id="letter">
+        <i class="tape" aria-hidden="true"></i>
+        <img class="stamp" src="../../shared/art/03.png" alt="">
+        <h2 tabindex="-1">亲爱的，见字如面。</h2>
+        <div id="paragraphs"></div>
+        <p class="signature"><svg class="twig" aria-hidden="true"><use href="#branch"/></svg>心尖儿</p>
+      </article>
+      <div class="actions">
+        <button class="btn primary" id="save">保存回信 PNG</button>
+        <button class="btn ghost" id="again">再写一张</button>
+      </div>
+    </section>
+  </section>
+</main>
+<script src="../../shared/core.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const note = $('worry');
+  const today = new Date();
+  $('today').textContent = [today.getFullYear(),today.getMonth()+1,today.getDate()].join('.');
+  function privacy() {
+    $('privacyText').textContent = '你的文字只留在当前手机，不会被上传或公开。' +
+      (isAIEnabled() ? 'AI 回信只发送本地归纳的话题类别与感受词，碎纸全程离线。' : '');
+  }
+  window.addEventListener('healing-settings', privacy);
+  privacy();
+  const count = () => { $('counter').textContent = note.value.length + ' / ' + note.maxLength; };
+  note.addEventListener('input', count);
+  function clearNote() { note.value = ''; count(); }
+  window.addEventListener('pagehide', clearNote);
+
+  // Each entry contains a local-only matcher, a fixed topic and a three-part reply.
+  const letters = [
+    [/去世|离世|过世|走了再也|病逝|葬礼|离开人世/, '思念与告别', [
+      '失去一个重要的生命，想念常常会在很普通的一天突然涌上来。就让我在这里陪你坐一会儿。',
+      '怀念有自己的节奏。哪怕过了很久，偶尔又觉得难过，也没有什么地方做错了。',
+      '今天如果愿意，可以在纸上留下一件你还记得的小事。写到想停的地方，就把纸轻轻合上。']],
+    [/失恋|分手|前任|离婚|挽回|感情|爱人|伴侣|男朋友|女朋友|对象/, '亲密关系', [
+      '在意一个人，有时连一句没等来的话都很重。你把这份牵挂写到这里，我读到了。',
+      '两个人之间的事，不必独自扛下所有的原因。你的不舍、心酸，或是想退一步的心情，都可以有个位置。',
+      '今天给自己留几分钟，把手机屏幕朝下放好。用这点时间听一首自己喜欢的歌，听完再决定下一步。']],
+    [/朋友|同学|误会|关系|冷落|孤立|没回|不回我|讨厌我|吵架/, '相处与沟通', [
+      '和在意的人相处时，那些说出去的话和咽回去的话，都可能在心里绕上好几圈。反复琢磨很费力气。',
+      '能做的只是说出自己的那一部分，另一边的反应还受很多事影响。你不必把每一处沉默都算在自己头上。',
+      '找一张废纸，把那句「其实我希望……」补完。先让自己听见它，至于要不要告诉对方，可以晚点再想。']],
+    [/父母|家里|家人|妈妈|爸爸|女儿|儿子|孩子|家庭|带娃|照顾/, '家庭与照顾', [
+      '在亲近的人面前，有些话反倒很难开口。一边牵挂他们，一边还要安放自己的感受，这份辛苦我听见了。',
+      '你也有会累、会委屈的时刻。想给自己留一点空间，和爱着家人并不冲突。',
+      '今天挑一件可以缓一缓的小事，先给自己倒一杯喜欢的饮料。喝完这杯的时间，留给你自己。']],
+    [/裁员|找工作|失业|面试|房贷|钱|房租|工资|债|经济|收入|存款/, '生活压力', [
+      '日子里有了悬而未决的事，就算暂时放下，心里也可能还在不停地算、不停地想。那种不踏实很磨人。',
+      '现实的难处确实在那里。暂时找不到出路的挫败感，不足以给过去的努力下结论。',
+      '如果愿意，今天只在纸上圈出下一件需要确认的小事。其他的先留在纸上，让脑子有一会儿空闲。']],
+    [/加班|工作|同事|职场|公司|上司|领导|项目|上班|客户|绩效|老板|任务|开会/, '工作压力', [
+      '工作里的事有时会一路跟回家。人已经离开了那个场景，心还在那里，实在很难真正歇下来。',
+      '进度、别人的期待，还有许多你左右不了的事，都在影响结果。你的价值，远比今天做完的那几件事宽得多。',
+      '试试把明天最先要做的一件小事记在纸上，然后合上本子。今晚再想到它时，就让这张纸替你记着。']],
+    [/学习|成绩|高考|考研|考试|作业|上学|论文|导师|读书|学业/, '学业与考试', [
+      '看着还没学完的东西，心里像一直有个钟在走。想努力又觉得吃力，这两种感受可以同时出现。',
+      '有些进步要过一阵子才看得见。哪怕今天的表现离期待还有距离，你花的心思也值得被承认。',
+      '现在可以把书合上一会儿，走到窗边找一朵云或一片叶子。等眼睛休息够了，再看下一小段。']],
+    [/睡不着|失眠|生病|看病|医院|身体|疼|疲惫|累了|没力气/, '疲惫与身体感受', [
+      '身体已经觉得吃力，还得想办法应付眼前的事。能把这种疲倦写下来，已经花了你一些力气。',
+      '今天能做的事少一点，也不必因此责怪自己。你的感受本来就值得认真对待。',
+      '此刻如果方便，给后背找一个舒服的支撑，让双手也有地方放。先这样靠一小会儿。']],
+    [/孤独|孤单|寂寞|没有人|没人|一个人|不被理解/, '孤独与陪伴', [
+      '想找个人说说话，却不知道开口后会不会被听见。那段一个人消化心事的时间，想必很漫长。',
+      '想要陪伴是很自然的愿望。即使暂时没有等来回应，你想说的话仍然值得被认真对待。',
+      '如果有一个让你安心的人，今天可以向对方问一句「有空陪我聊几分钟吗」。等有力气了再发，也来得及。']],
+    [/自责|后悔|搞砸|失败|丢脸|做错|内疚|没用|不够好|讨厌自己/, '自责与遗憾', [
+      '当一件事在脑海里反复重来，每次都想着当初还能怎么做，心里一定很难安静下来。',
+      '今天的你多知道了后来发生的事。回头看当时的自己，也请给那时的局限留一点余地。',
+      '试着写下你会对一位遇到同样事情的朋友说的话。再慢慢念给自己听一次，哪怕只有一句。']],
+    [/.*/, '日常心事', [
+      '这张小纸条到了。写下来的也许只是心事的一角，余下那些还没理清的部分，可以先放在这里。',
+      '你可以暂时不知道该怎么办。眼下没能把一切安排妥当，也无需因此苛责自己。',
+      '现在若方便，找个舒服的位置坐下，缓缓喝一口水。让接下来的一分钟，暂时不用处理任何事。']]
+  ];
+  const feelings = [
+    [/委屈|不公平|冤枉/, '委屈'], [/慌|焦虑|担心|害怕|紧张/, '不安'], [/生气|愤怒|气死|火大/, '生气'],
+    [/想哭|难过|伤心|失落|失望/, '难过'], [/疲惫|很累|好累|困/, '疲惫'], [/愧疚|自责|后悔/, '自责']
+  ];
+  function readLocally(text) {
+    const [,topic,parts] = letters.find(([test]) => test.test(text));
+    const feeling = feelings.find(([test]) => test.test(text));
+    const paragraphs = [...parts];
+    if (feeling) paragraphs[0] = '读到你写下的那份' + feeling[1] + '，我想多陪你一会儿。' + parts[0];
+    return {topic, feeling:feeling ? feeling[1] : '未说明', paragraphs};
+  }
+  async function reply({topic,feeling,paragraphs}) {
+    const result = await askHealingJSON(
+      '像一个可靠的朋友，用中文写三段回信。先接住辛苦，再给自责松绑，最后写一件今天可以做的小事。每段 30 至 65 字，不推测具体经历，不诊断，不说教，不用称谓和落款。仅返回 {"paragraphs":["第一段","第二段","第三段"]}。',
+      '来信话题为' + topic + '，感受为' + feeling + '。',
+      () => ({paragraphs}),
+      data => Array.isArray(data?.paragraphs) && data.paragraphs.length === 3 &&
+        data.paragraphs.every(p => typeof p === 'string' && p.trim().length >= 12 && p.length <= 90),
+      1900
+    );
+    return result?.paragraphs;
+  }
+  function rustle() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !$('rustle').checked) return;
+    let ctx;
+    try {
+      ctx = new Audio();
+      const wave = ctx.createBuffer(1,Math.ceil(ctx.sampleRate*2),ctx.sampleRate);
+      const channel = wave.getChannelData(0);
+      for (let i=0;i<channel.length;i++) {
+        channel[i] = (Math.random()*2-1) * (.56 + .23*Math.sin(i/620) + .18*Math.sin(i/131));
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = wave;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1800;
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + .25;
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(.118,start+.37);
+      gain.gain.linearRampToValueAtTime(.073,start+1.52);
+      gain.gain.linearRampToValueAtTime(0,start+2);
+      source.connect(filter).connect(gain).connect(ctx.destination);
+      source.onended = () => ctx.close().catch(() => {});
+      source.start(start);
+      if (ctx.state === 'suspended') ctx.resume().catch(() => ctx.close().catch(() => {}));
+    } catch { if (ctx) ctx.close().catch(() => {}); }
+  }
+  function strips() {
+    for (let i=0;i<23;i++) {
+      const strip = document.createElement('i');
+      strip.style.setProperty('--delay', (.5 + Math.random()*.53) + 's');
+      strip.style.setProperty('--dx', (Math.random()-.5)*90 + 'px');
+      strip.style.setProperty('--spin', (Math.random()-.5)*117 + 'deg');
+      $('strips').appendChild(strip);
+    }
+  }
+  const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+  let currentLetter;
+  async function send(mode) {
+    if (note.readOnly || checkSafetyCrisis(note.value)) return;
+    if (!note.value.trim()) {
+      showToast('写下一个词，也可以。');
+      note.focus();
+      return;
+    }
+    const shredding = mode === 'shred';
+    note.readOnly = true;
+    $('tools').hidden = true;
+    $('privacy').hidden = true;
+    $('stage').classList.add(mode);
+    $('status').textContent = shredding ? '让它慢慢飘远……' : '你的回信正在路上……';
+    $('status').hidden = false;
+    if (shredding) {
+      rustle();
+      strips();
+      $('stage').scrollIntoView({block:'nearest'});
+      await wait(1960);
+      clearNote();
+      await wait(1380);
+      $('strips').textContent = '';
+    } else {
+      const summary = readLocally(note.value);
+      const [paragraphs] = await Promise.all([reply(summary),wait(2000)]);
+      if (!paragraphs) { reset(); return; }
+      clearNote();
+      currentLetter = paragraphs;
+      $('paragraphs').textContent = '';
+      for (const text of paragraphs) {
+        const p = document.createElement('p');
+        p.textContent = text;
+        $('paragraphs').appendChild(p);
+      }
+    }
+    $('writer').hidden = true;
+    $('invitation').hidden = true;
+    $('release').hidden = !shredding;
+    $('received').hidden = shredding;
+    $('result').hidden = false;
+    document.querySelector(shredding ? '#release h2' : '#letter h2').focus({preventScroll:true});
+    $('result').scrollIntoView({block:'nearest'});
+  }
+  function reset() {
+    $('result').hidden = true;
+    $('paragraphs').textContent = '';
+    currentLetter = null;
+    $('stage').classList.remove('shred','mail');
+    $('status').hidden = true;
+    $('writer').hidden = false;
+    $('invitation').hidden = false;
+    $('privacy').hidden = false;
+    $('tools').hidden = false;
+    note.readOnly = false;
+    note.focus();
+  }
+  $('shred').addEventListener('click', () => send('shred'));
+  $('mail').addEventListener('click', () => send('mail'));
+  $('again').addEventListener('click', reset);
+  $('anew').addEventListener('click', reset);
+  $('save').addEventListener('click', () => {
+    if (!currentLetter) return;
+    exportHealingCard({
+      kicker:'温柔回信', title:'亲爱的，见字如面。', accent:'#D99574',
+      sections:currentLetter.map(text => ({text})), filename:'心尖儿-温柔回信'
+    });
+  });
+})();
+</script>
+</body>
+</html>

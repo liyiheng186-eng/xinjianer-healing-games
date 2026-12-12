@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>停止内耗：思维松绑小测试 · 心尖儿</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    .untangle { --lake:#496876; --mist:#edf2f3; }
+    .untangle h2,.untangle h3 { font-family:var(--serif); margin:0; }
+    .untangle h2 { font-size:clamp(23px,4vw,30px); letter-spacing:.035em; line-height:1.5; }
+    .untangle [tabindex="-1"]:focus { outline:none; }
+    .untangle p { overflow-wrap:anywhere; }
+    .untangle .actions { margin-top:24px; }
+    .intro,.pause,.waiting,.empty { text-align:center; }
+    .intro img {
+      display:block; width:min(340px,90%); max-height:30vh; object-fit:contain;
+      margin:-12px auto 6px; mix-blend-mode:multiply;
+      -webkit-mask-image:radial-gradient(ellipse closest-side,#000 74%,transparent 113%);
+      mask-image:radial-gradient(ellipse closest-side,#000 74%,transparent 113%);
+    }
+    .intro p,.pause p,.empty p { color:var(--muted); font-size:15px; line-height:1.85; margin:12px auto 0; }
+    .intro .btn { padding-inline:42px; margin-top:24px; }
+    .intro h2 { font-size:clamp(20px,4.3vw,26px); }
+    .counter { display:flex; justify-content:space-between; align-items:center; color:var(--lake); font-size:14px; }
+    .counter strong { letter-spacing:.12em; }
+    .time { font-size:16px; font-variant-numeric:tabular-nums; display:inline-flex; align-items:center; gap:6px; }
+    .track { display:block; height:5px; margin:10px 0 27px; border-radius:8px; background:#e7eeee; overflow:hidden; }
+    .track span { display:block; width:100%; height:100%; border-radius:8px; transform-origin:left; background:linear-gradient(90deg,#92afa2,#97b3c0); }
+    .story { font:500 clamp(19px,3.5vw,23px)/1.65 var(--serif); margin:0; }
+    .ask { margin:22px 0 12px; color:var(--muted); font-size:14px; }
+    .thoughts { display:grid; gap:11px; }
+    .thought {
+      font:inherit; text-align:left; cursor:pointer; color:var(--ink); background:#fffefa;
+      padding:14px 18px; border:1px solid var(--line); border-radius:17px;
+      display:flex; align-items:center; gap:14px; line-height:1.55; font-size:16px;
+      transition:background .2s,border-color .2s,transform .2s;
+    }
+    .thought span:first-child {
+      font:17px Georgia,serif; display:grid; place-items:center; background:var(--mist);
+      color:var(--lake); width:31px; height:31px; border-radius:50%; flex:none;
+    }
+    @media(hover:hover) {
+      .thought:hover { border-color:var(--blue); background:#f8fbfa; transform:translateY(-1px); }
+      .flip:hover .front { background:#e0ede5; }
+    }
+    .thought.chosen { border-color:var(--blue); background:var(--mist); }
+    .thought.chosen span:first-child { background:var(--lake); color:white; }
+    .pause { padding:26px 0 12px; }
+    .pause h3 { color:var(--lake); font-size:22px; }
+    .entrance { animation:question-in .36s ease-out; }
+    @keyframes question-in { from { opacity:.35; transform:translateY(5px); } }
+    .reflect { text-align:center; color:var(--lake); letter-spacing:.09em; font-size:14px; margin-bottom:3px; }
+    .report h2 { text-align:center; }
+    .report .hint { font-size:14px; color:var(--muted); line-height:1.8; margin:8px 0 20px; text-align:center; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .first,.side { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px 16px; border-radius:18px; }
+    .first { text-align:center; background:#f9eee8; color:#8b5445; }
+    .pair .mini { font-size:13px; letter-spacing:.04em; line-height:1.4; }
+    .pair .quote { display:block; font:600 18px/1.7 var(--serif); overflow-wrap:anywhere; }
+    .flip { display:block; border:0; border-radius:18px; padding:0; cursor:pointer; background:transparent; perspective:1000px; font:inherit; color:var(--green); }
+    .leaf { display:grid; height:100%; min-height:178px; transform-style:preserve-3d; transition:transform .68s cubic-bezier(.28,.72,.26,1); }
+    .side { grid-area:1/1; background:#edf4ec; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+    .front { transition:background .2s; }
+    .front .quote { border-bottom:1px solid #9bb8a5; }
+    .back,.flip[aria-pressed="true"] .leaf { transform:rotateY(180deg); }
+    .report h3 { color:var(--lake); font-size:19px; }
+    .habits { margin:22px 0 0; }
+    .habits section { padding:18px 0; border-top:1px solid var(--line); }
+    .habits p { line-height:1.8; margin:5px 0 0; }
+    .habits .evidence { color:var(--muted); font-size:14px; }
+    .charm { background:var(--mist); text-align:center; padding:22px 14px; border-radius:20px; }
+    .charm p { font:600 clamp(19px,3.2vw,24px)/1.65 var(--serif); margin:5px 0 0; color:#39535e; }
+    .charm h3 { font-size:14px; font-family:var(--sans); letter-spacing:.15em; }
+    @media(max-width:540px) {
+      .track { margin-bottom:19px; }
+      .thought { gap:10px; padding:12px; font-size:15px; }
+      .thought span:first-child { width:26px; height:26px; font-size:15px; }
+      .thoughts { gap:8px; }
+      .ask { margin:18px 0 10px; }
+      .pair { grid-template-columns:1fr; gap:8px; }
+      .first,.side { padding:13px 14px; gap:6px; }
+      .pair .quote { font-size:17px; }
+      .leaf { min-height:112px; }
+      .intro img { width:95%; margin-top:0; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .leaf { transition:none; }
+      .entrance { animation:none; }
+    }
+  </style>
+</head>
+<body data-game="05">
+  <main class="game-shell untangle">
+    <header class="game-heading">
+      <h1>停止内耗</h1>
+      <p>思维松绑小测试 · 七个日常瞬间</p>
+    </header>
+    <section class="panel intro" id="intro">
+      <img src="../../shared/art/05.png" alt="">
+      <h2>听听脑海里的第一句话</h2>
+      <p>每题 12 秒，选最接近你直觉的念头。<br>来不及选，可以重读或跳过。</p>
+      <button type="button" class="btn primary" id="start">开始松绑</button>
+    </section>
+    <section class="panel" id="round" aria-labelledby="story" hidden>
+      <div class="counter">
+        <strong id="progress"></strong>
+        <span class="time" role="timer" aria-label="剩余时间">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+          </svg>
+          <span id="seconds">12 秒</span>
+        </span>
+      </div>
+      <div class="track" aria-hidden="true"><span id="bar"></span></div>
+      <div id="moment">
+        <p class="story" id="story" tabindex="-1" aria-describedby="progress"></p>
+        <div id="choices">
+          <p class="ask" id="ask">你脑海里蹦出的第一个念头是？</p>
+          <div class="thoughts" id="thoughts" role="group" aria-labelledby="ask"></div>
+        </div>
+        <div class="pause" id="pause" hidden>
+          <h3 tabindex="-1" id="out">慢慢来，没关系。</h3>
+          <p>这一题还没记下答案。想再读一次吗？</p>
+          <div class="actions">
+            <button type="button" class="btn primary" id="retry">再给我 12 秒</button>
+            <button type="button" class="btn secondary" id="skip">跳过这题</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="panel waiting" role="status" id="waiting" hidden>正在把刚才的念头，轻轻理一理……</p>
+    <section class="panel empty" id="empty" hidden>
+      <h2 id="empty-title" tabindex="-1">今天可以先停在这里</h2>
+      <p>七个瞬间都跳过了，还没有可回看的念头。</p>
+      <div class="actions"><button class="btn primary" type="button" id="restart">重新开始</button></div>
+    </section>
+    <section class="panel report" id="report" aria-labelledby="report-title" hidden>
+      <div class="reflect" id="summary"></div>
+      <h2 id="report-title" tabindex="-1">给念头松一松绑</h2>
+      <p class="hint" id="hint"></p>
+      <div class="pair">
+        <div class="first">
+          <span class="mini" id="initial-label"></span>
+          <span class="quote" id="initial"></span>
+        </div>
+        <button class="flip" id="flip" type="button" aria-pressed="false" aria-label="翻开卡片，换一个视角">
+          <span class="leaf">
+            <span class="side front" id="front">
+              <svg aria-hidden="true" width="44" height="36" viewBox="0 0 52 42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 5l21 5-6 26-21-5zM14 9l-6 25 19 4M4 19c-7 10 12 10 19 9 16-2 30-7 24-12l-3-2M39 21l8-5 3 8"/>
+              </svg>
+              <span class="quote">翻开另一面</span>
+            </span>
+            <span class="side back" id="back" aria-hidden="true">
+              <span class="mini">换个温柔的视角</span>
+              <span class="quote" id="gentle"></span>
+              <span class="mini">轻点翻回</span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <div class="habits" id="habits"></div>
+      <div class="charm">
+        <h3>今日松绑护身符</h3>
+        <p id="line"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="save">保存松绑护身符 PNG</button>
+        <button type="button" class="btn secondary" id="again">重新体验</button>
+      </div>
+    </section>
+  </main>
+  <script src="../../shared/core.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    // 空类型表示已经留有其他解释的念头，跳过则完全不记录。
+    const moments = [
+      {
+        story:'你发了很长一段微信。过了一会儿，对方只回了一个“嗯”。',
+        thoughts:[
+          ['对方一定嫌我话太多了。','mind','一个“嗯”让我在意。对方是不是真的不想聊，我还可以问问。'],
+          ['聊成这样，我们以后肯定会越来越远。','future','这一次聊得有点短。下一次见面，我们还有机会好好说话。'],
+          ['可能在忙，待会儿再看看。',null],
+          ['早知道就该把那段话再删短一点。','should','我当时有很多话想分享，写得长一点也可以。']
+        ]
+      },
+      {
+        story:'你刚在工作群里发完文件，发现有一个数字填错了。',
+        thoughts:[
+          ['这下糟了，以后谁还敢把项目交给我？','future','我发现了一个能改的错误。先把更新后的文件发出去，再看有谁需要说明。'],
+          ['忙了一周，全白做了。','binary','这一处要改，其他地方花的心思也都还在。'],
+          ['我都做这么久了，怎么还能出错？','should','有经验也会漏看一格。我可以给自己多留一次检查的时间。'],
+          ['先改好，再跟大家说一声。',null]
+        ]
+      },
+      {
+        story:'刷朋友圈时，你看见一个同龄朋友刚刚升职，评论区满是祝贺。',
+        thoughts:[
+          ['到了这个年纪，我也该有点成绩了。','should','我也盼着往前走。什么时候迈出下一步，可以照着自己的节奏来。'],
+          ['我也想有些变化，等会儿想想。',null],
+          ['心里这么慌，看来我真的落后太多了。','feeling','这阵慌也许在提醒我，我很重视成长。它没法衡量我走过的路。'],
+          ['和人家一比，我什么成绩都拿不出手。','binary','我看见了朋友的一个高光时刻，也可以数数自己做成的小事。']
+        ]
+      },
+      {
+        story:'你在会上讲到一半，对面的人忽然皱了皱眉。',
+        thoughts:[
+          ['等我讲完这段，问问有什么疑问。',null],
+          ['他肯定觉得我讲得很无聊。','mind','我看见他皱眉，还没听见他的想法。我可以停下来问一句。'],
+          ['我心里直打鼓，看来真是讲砸了。','feeling','当众说话让我紧张。我可以缓口气，看看大家接下来怎么回应。'],
+          ['完了，这个提议恐怕再也没机会了。','future','一个表情还决定不了结果。接下来我可以把最重要的一点讲清楚。']
+        ]
+      },
+      {
+        story:'你计划连续散步一个月。今天加班到很晚，回家时才想起漏了一天。',
+        thoughts:[
+          ['断了一天，前面的坚持都不算了。','binary','少走了一天，前面走过的每一步依旧算数。明天可以接着走。'],
+          ['再忙也应该挤出这点时间。','should','计划可以给生活留个空位。今晚已经很晚了，我也需要睡眠。'],
+          ['又有这种挫败感，我果然坚持不了。','feeling','我有些失落，是因为我重视这件事。明天的选择还在我手里。'],
+          ['今天确实太忙了，明天再走。',null]
+        ]
+      },
+      {
+        story:'周五晚上，你从一场朋友聚会回家，想起自己讲的一个笑话没人接。',
+        thoughts:[
+          ['想起来还是尴尬，我肯定扫了大家的兴。','feeling','想起那几秒我会脸热。其他人怎么感受这场聚会，我还不知道。'],
+          ['当时冷场了几秒，后来也聊了别的。',null],
+          ['他们私下肯定都觉得我很没趣。','mind','当时没人接话。朋友们对我的印象，也来自一起度过的许多时刻。'],
+          ['整个晚上就这么被我搞砸了。','binary','那几秒有些安静，之前一起说笑的片刻也是真的。']
+        ]
+      },
+      {
+        story:'朋友约你出门，你说今天想在家休息。对方回了一句“那好吧”。',
+        thoughts:[
+          ['这样下去，以后就没人约我了。','future','我只是这次想休息。下周有空，我也可以主动约朋友。'],
+          ['朋友难得开口，我就应该答应。','should','我珍惜这份邀请，也能照顾今天的体力。我们可以下次再约。'],
+          ['对方一定觉得我太不够意思了。','mind','对方接受了我的回答。要是还惦记，我可以告诉朋友我很期待下次见面。'],
+          ['今天好好休息，下次我来约。',null]
+        ]
+      }
+    ];
+    const habits = {
+      mind:{
+        name:'过度读心',
+        text:'一个表情、一句短短的回复，留出一大片空白。我们有时太急着把它填满，会把自己最担心的解释当成对方的心声。',
+        line:'没说出口的那一半，我可以留白。'
+      },
+      future:{
+        name:'灾难化想象',
+        text:'脑海里的故事一下子快进到了最坏的结尾。试着倒回眼前这一帧，看看哪些事真的发生了，哪些还只是预想。',
+        line:'我可以只处理眼前这一小步。'
+      },
+      binary:{
+        name:'非黑即白',
+        text:'只要有一处没做好，其他努力就像突然被擦掉了。给那个“全都”留一点余地，想想还有哪一部分值得留下。',
+        line:'有一点遗憾，其他的好依然算数。'
+      },
+      should:{
+        name:'“应该”句式',
+        text:'心里那把尺子，有时量得出目标，却没量进今天的时间和力气。把“我应该”换成“我想要”，听听这句话会有什么变化。',
+        line:'今天的我，也有调整计划的自由。'
+      },
+      feeling:{
+        name:'情绪推理',
+        text:'感受很强烈时，那个随之而来的结论也听上去格外可信。可以先承认“我很不安”，再问问自己，眼前还有哪些线索？',
+        line:'我可以感受这阵风，晚一点再下结论。'
+      }
+    };
+
+    function untangle(answers) {
+      const groups=new Map();
+      for (const {choice} of answers) {
+        const key=choice[1];
+        if (!key) continue;
+        if (!groups.has(key)) groups.set(key,[]);
+        groups.get(key).push(choice);
+      }
+      const ranked=[...groups.keys()].sort((a,b) => groups.get(b).length-groups.get(a).length).slice(0,3);
+      const focus=ranked.length ? groups.get(ranked[0])[0] : null;
+      // 不把未选中的习惯算进结果。样本不足时，用明确标注的对照例子补足练习。
+      for (const key of Object.keys(habits)) {
+        if (ranked.length>=2) break;
+        if (!groups.has(key)) ranked.push(key);
+      }
+      const rows=ranked.map(key => {
+        const matches=groups.get(key);
+        const sample=matches ? matches[0] : moments.flatMap(m => m.thoughts).find(t => t[1]===key);
+        return {...habits[key],count:matches ? matches.length : 0,sample:sample[0]};
+      });
+      const first=answers[0];
+      return {
+        rows, focus,
+        initial:focus ? focus[0] : moments[first.index].thoughts.find(t => t[1])[0],
+        gentle:focus ? focus[2] : first.choice[0],
+        line:focus ? rows[0].line : '多留一种可能，心里就多一处空地。'
+      };
+    }
+
+    // 一根线绕出一片叶子，延伸成护身符上的结。
+    function drawThread(ctx,x,y,w,h) {
+      ctx.save();
+      ctx.translate(x+w/2,y+h/2);
+      const zoom=Math.min(w/550,h/160);
+      ctx.scale(zoom,zoom);
+      ctx.strokeStyle='#738f98';
+      ctx.lineWidth=3.4;
+      ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(-251,25);
+      ctx.bezierCurveTo(-192,12,-174,56,-121,32);
+      ctx.bezierCurveTo(-36,-7,-131,-74,-149,-21);
+      ctx.bezierCurveTo(-162,19,-76,54,-26,22);
+      ctx.bezierCurveTo(14,-4,-17,-36,-35,-9);
+      ctx.bezierCurveTo(-49,16,26,57,69,26);
+      ctx.bezierCurveTo(127,-15,173,41,244,9);
+      ctx.stroke();
+      ctx.strokeStyle='#759383';
+      ctx.beginPath(); ctx.moveTo(69,26); ctx.quadraticCurveTo(84,13,95,-25); ctx.stroke();
+      ctx.fillStyle='#96b5a1';
+      ctx.beginPath(); ctx.moveTo(90,-9); ctx.quadraticCurveTo(85,-53,131,-57);
+      ctx.quadraticCurveTo(123,-18,90,-9); ctx.fill();
+      ctx.fillStyle='#c1d1b2';
+      ctx.beginPath(); ctx.moveTo(84,3); ctx.quadraticCurveTo(40,1,47,-40);
+      ctx.quadraticCurveTo(79,-28,84,3); ctx.fill();
+      ctx.fillStyle='#e4b196';
+      for (const [px,py,r] of [[-195,-8,5],[-172,-35,3],[-61,47,4],[158,-20,6],[181,-9,3]]) {
+        ctx.beginPath(); ctx.arc(px,py,r,0,2*Math.PI); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const duration=12000;
+    const answers=[];
+    let index=0, frame=0, last=0, remaining=duration, active=false;
+    function enter(id) {
+      const el=$(id);
+      el.hidden=false;
+      el.classList.remove('entrance');
+      void el.offsetWidth;
+      el.classList.add('entrance');
+    }
+    function focusTop(id) {
+      window.scrollTo(0,0);
+      $(id).focus({preventScroll:true});
+    }
+    function showTime() {
+      $('bar').style.transform='scaleX('+(remaining/duration)+')';
+      const label=Math.ceil(remaining/1000)+' 秒';
+      if ($('seconds').textContent!==label) $('seconds').textContent=label;
+    }
+    function tick() {
+      if (!active) return;
+      const now=performance.now();
+      if (!document.hidden && !document.querySelector('dialog[open]')) {
+        remaining=Math.max(0,remaining-(now-last));
+        showTime();
+      }
+      last=now;
+      if (remaining===0) {
+        active=false;
+        $('choices').hidden=true;
+        $('pause').hidden=false;
+        $('out').focus({preventScroll:true});
+      } else {
+        frame=requestAnimationFrame(tick);
+      }
+    }
+    document.addEventListener('visibilitychange',() => { last=performance.now(); });
+    function advance() {
+      if (++index===moments.length) finish();
+      else ask();
+    }
+    function ask() {
+      cancelAnimationFrame(frame);
+      const moment=moments[index];
+      $('progress').textContent='第 '+(index+1)+' / '+moments.length+' 题';
+      $('story').textContent=moment.story;
+      $('pause').hidden=true;
+      $('choices').hidden=false;
+      $('thoughts').replaceChildren(...moment.thoughts.map((choice,i) => {
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='thought';
+        const letter=document.createElement('span');
+        letter.setAttribute('aria-hidden','true');
+        letter.textContent='ABCD'[i];
+        const text=document.createElement('span');
+        text.textContent=choice[0];
+        button.append(letter,text);
+        button.onclick=() => {
+          if (!active || checkSafetyCrisis(choice[0])) return;
+          cancelAnimationFrame(frame);
+          if (performance.now()-last>=remaining) { tick(); return; }
+          active=false;
+          answers.push({index,choice});
+          button.classList.add('chosen');
+          setTimeout(advance,220);
+        };
+        return button;
+      }));
+      $('round').hidden=false;
+      enter('moment');
+      focusTop('story');
+      if ($('thoughts').getBoundingClientRect().bottom>innerHeight) $('round').scrollIntoView();
+      remaining=duration;
+      active=true;
+      last=performance.now();
+      showTime();
+      frame=requestAnimationFrame(tick);
+    }
+    $('start').onclick=() => {
+      $('intro').hidden=true;
+      index=0;
+      answers.length=0;
+      ask();
+    };
+    $('retry').onclick=() => { if (!$('pause').hidden) ask(); };
+    $('skip').onclick=() => {
+      if ($('pause').hidden) return;
+      $('pause').hidden=true;
+      advance();
+    };
+    function flip(open) {
+      $('flip').setAttribute('aria-pressed',String(open));
+      $('flip').setAttribute('aria-label',open ? $('gentle').textContent+' 轻点翻回' : '翻开卡片，换一个视角');
+      $('front').setAttribute('aria-hidden',String(open));
+      $('back').setAttribute('aria-hidden',String(!open));
+    }
+    $('flip').onclick=() => flip($('flip').getAttribute('aria-pressed')!=='true');
+
+    async function finish() {
+      active=false;
+      cancelAnimationFrame(frame);
+      $('round').hidden=true;
+      if (!answers.length) {
+        enter('empty');
+        focusTop('empty-title');
+        return;
+      }
+      $('waiting').hidden=false;
+      const reading=untangle(answers);
+      const {focus,rows,initial}=reading;
+      const fallback=() => ({gentle:reading.gentle,line:reading.line});
+      const personal=focus ? await askHealingJSON(
+        '只输出中文 JSON。结合给出的场景和第一人称念头，用认知行为练习中的温和替代想法，写 gentle（第一人称，45 字以内），再写 line（一句可以带走的提醒，24 字以内）。尊重感受，区分事实和猜测，不揣测他人，不诊断或给疗效承诺。',
+        JSON.stringify({情境:moments[answers.find(a => a.choice===focus).index].story,念头:initial}),
+        fallback,
+        v => v && typeof v.gentle==='string' && v.gentle.trim().length>6 && v.gentle.length<=50 &&
+          typeof v.line==='string' && v.line.trim().length>4 && v.line.length<=30
+      ) : fallback();
+      $('waiting').hidden=true;
+      if (!personal) { reset(); return; }
+      $('summary').textContent='回看 '+answers.length+' 个瞬间'+(answers.length<moments.length?' · 跳过的题目未计入':'');
+      $('report-title').textContent=focus?'给念头松一松绑':'你给自己留了余地';
+      $('hint').textContent=focus
+        ? '借用认知行为疗法（CBT）中的思维习惯，回看刚才的选择。它们只描述这几次反应。'
+        : '你选择的念头都留有余地。下面用一个对照练习，看看你已经绕开的思维习惯。';
+      $('initial-label').textContent=focus?'自动蹦出的念头':'换作苛刻的念头 · 示例';
+      $('initial').textContent=initial;
+      $('gentle').textContent=personal.gentle;
+      $('line').textContent=personal.line;
+      flip(false);
+      $('habits').replaceChildren(...rows.map(row => {
+        const section=document.createElement('section');
+        const heading=document.createElement('h3');
+        heading.textContent=row.name+(row.count?'':' · 对照练习');
+        const evidence=document.createElement('p');
+        evidence.className='evidence';
+        evidence.textContent=(row.count?'出现 '+row.count+' 次，像这句':'未选中的示例')+' “'+row.sample+'”';
+        const text=document.createElement('p');
+        text.textContent=row.text;
+        section.append(heading,evidence,text);
+        return section;
+      }));
+      $('save').onclick=() => exportHealingCard({
+        kicker:'思维松绑', title:'今日松绑护身符', subtitle:'给心里的声音，多留一种可能', accent:'#7D9CAA',
+        art:drawThread, artHeight:160,
+        sections:[{label:'换个视角',text:personal.gentle},{label:'留给自己的小练习',text:focus?rows[0].text:'当熟悉的念头又冒出来，我可以先停一停，问自己一句，还有别的解释吗？'}],
+        quote:personal.line, filename:'心尖儿-今日松绑护身符'
+      });
+      enter('report');
+      focusTop('report-title');
+    }
+    function reset() {
+      $('report').hidden=true;
+      $('empty').hidden=true;
+      enter('intro');
+      focusTop('start');
+    }
+    $('again').onclick=reset;
+    $('restart').onclick=reset;
+  })();
+  </script>
+</body>
+</html>

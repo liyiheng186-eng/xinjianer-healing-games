@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>关系小剧场：你的安全感与边界 · 心尖儿</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    .theater { --rose:#985e4c; --blush:#f9eee7; }
+    .stage { position:relative; isolation:isolate; overflow:hidden; }
+    .scenery {
+      width:min(38%,272px); position:absolute; right:0; top:9px; z-index:-1;
+      pointer-events:none; mix-blend-mode:multiply;
+      -webkit-mask-image:radial-gradient(ellipse 80% 74% at 65% 34%, #000 31%, transparent 89%);
+      mask-image:radial-gradient(ellipse 80% 74% at 65% 34%, #000 31%, transparent 89%);
+    }
+    .curtain { width:62%; padding:2px 0 0; }
+    .act { color:var(--rose); font-weight:600; letter-spacing:.1em; font-size:14px; }
+    .marks { display:flex; gap:6px; width:min(92%,222px); margin:10px 0 24px; }
+    .marks span { flex:1; height:4px; border-radius:6px; background:#f0e7de; transition:background .35s; }
+    .marks .done { background:#b77961; }
+    .marks .now { background:#dfa284; }
+    .theater h2,.theater h3 { font-family:var(--serif); margin:0; }
+    .theater h2 { font-size:clamp(23px,4vw,30px); line-height:1.45; letter-spacing:.04em; }
+    .setting { color:#645b57; line-height:1.8; font-size:16px; max-width:67%; margin:8px 0 16px; }
+    .dialogue {
+      display:inline-block; position:relative; background:var(--blush); font:600 18px/1.65 var(--serif);
+      padding:13px 20px; margin:0; border-radius:4px 22px 22px 22px; color:#704536;
+    }
+    .prompt { margin:24px 0 12px; font-size:14px; color:var(--muted); }
+    .replies { display:grid; gap:10px; }
+    .reply {
+      display:flex; align-items:center; text-align:left; gap:14px; width:100%; cursor:pointer;
+      border:1px solid var(--line); border-radius:16px; padding:13px 18px; font:inherit;
+      color:var(--ink); background:#fffdf9; font-size:16px; line-height:1.56;
+      transition:background .2s,border-color .2s,transform .2s;
+    }
+    .reply span:first-child {
+      display:grid; place-items:center; background:#f0f3ed; flex:none; width:31px; height:31px;
+      border-radius:50%; color:var(--green); font:17px Georgia,serif;
+    }
+    @media (hover:hover) {
+      .reply:hover { border-color:var(--sage); transform:translateY(-1px); background:#f6f9f4; }
+    }
+    .reply[aria-pressed="true"] { border-color:var(--sage); background:#edf4eb; }
+    .reply[aria-pressed="true"] span:first-child { color:white; background:var(--green); }
+    .rewind {
+      background:none; border:0; font:inherit; font-size:14px; color:var(--green); cursor:pointer;
+      padding:10px 12px; margin:8px 0 -10px -12px;
+    }
+    .theater [tabindex="-1"]:focus { outline:none; }
+    .enter { animation:enter-scene .42s ease-out; }
+    @keyframes enter-scene { from { opacity:.3; transform:translateY(5px); } }
+    .report .act, .report h2, .waiting { text-align:center; }
+    .report h2 { margin:5px 0 0; color:var(--green); font-size:clamp(25px,5vw,34px); }
+    .report figure { max-width:510px; margin:10px auto 22px; text-align:center; }
+    .report canvas { display:block; width:100%; height:auto; }
+    .report figcaption { color:var(--muted); font-size:13px; }
+    .report p { margin:5px 0 0; line-height:1.88; overflow-wrap:anywhere; }
+    .report .memory { padding:15px 18px; background:var(--blush); border-radius:16px; color:#764f3d; font-size:15px; }
+    .report h3 { font-size:18px; color:var(--green); margin:21px 0 0; }
+    .report .actions { margin-top:26px; }
+    @media(max-width:540px) {
+      .scenery { width:43%; right:-2%; }
+      .marks { margin:8px 0 14px; width:80%; }
+      .setting { max-width:none; margin:18px 0 12px; font-size:15px; line-height:1.65; }
+      .dialogue { font-size:16px; padding:10px 15px; }
+      .reply { gap:10px; padding:10px 12px; font-size:15px; }
+      .reply span:first-child { width:26px; height:26px; font-size:15px; }
+      .prompt { margin:18px 0 10px; }
+      .replies { gap:8px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .enter { animation:none; } }
+  </style>
+</head>
+<body data-game="04">
+  <main class="game-shell theater">
+    <header class="game-heading">
+      <h1>关系小剧场</h1>
+      <p>从六幕日常里，看看你的安全感与边界。</p>
+    </header>
+    <section class="panel stage" id="stage" aria-labelledby="scene-title">
+      <img src="../../shared/art/04.png" class="scenery" alt="">
+      <div class="curtain">
+        <div class="act" id="act"></div>
+        <div class="marks" id="marks" aria-hidden="true"></div>
+        <h2 id="scene-title" tabindex="-1" aria-describedby="setting dialogue"></h2>
+      </div>
+      <p class="setting" id="setting"></p>
+      <blockquote class="dialogue" id="dialogue"></blockquote>
+      <p class="prompt" id="prompt">哪一个反应最像你？凭直觉选就好。</p>
+      <div class="replies" id="replies" role="group" aria-labelledby="prompt"></div>
+      <button type="button" class="rewind" id="rewind" hidden>← 回到上一幕</button>
+    </section>
+    <p class="panel waiting" id="waiting" role="status" hidden>正在回看这六幕，给你的感受写一封小笺……</p>
+    <section class="panel report" id="report" aria-labelledby="shell" hidden>
+      <div class="act">你的关系保护壳</div>
+      <h2 id="shell" tabindex="-1"></h2>
+      <figure>
+        <canvas id="radar" width="1184" height="748" role="img"></canvas>
+        <figcaption>越靠外，这种倾向在六幕里越明显。每条轴都没有理想分数。</figcaption>
+      </figure>
+      <p class="memory" id="memory"></p>
+      <h3>容易累的地方</h3>
+      <p id="tired"></p>
+      <h3>心里想要的</h3>
+      <p id="need"></p>
+      <h3>试着这样说</h3>
+      <p id="practice"></p>
+      <div class="actions">
+        <button class="btn primary" id="save" type="button">保存关系卡片 PNG</button>
+        <button class="btn secondary" id="again" type="button">重新体验</button>
+      </div>
+    </section>
+  </main>
+  <script src="../../shared/core.js"></script>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const axes = ['依恋安全感', '关系边界感', '自我讨好度', '情绪防御度'];
+    // 每个选项在四条轴上分别贡献 0 至 3 点。仅用于本次游戏的叙事配对。
+    const scenes = [
+      {
+        title:'等一条消息', place:'亲密关系',
+        setting:'约好今晚一起吃饭。快下班了，你午休时发的消息还没等来回复。',
+        dialogue:'“七点，还是老地方吗？”',
+        choices:[
+          ['再问一句“你还好吗”，把手机放在手边等。', [1,1,2,0]],
+          ['说好我等到六点半，之后就自己先吃。', [3,3,0,0]],
+          ['有点失落，把聊天框静音，今晚另做打算。', [1,2,0,3]],
+          ['翻回昨天的聊天，想想哪句话说重了。', [0,0,2,2]]
+        ]
+      },
+      {
+        title:'周末的请求', place:'友情',
+        setting:'连上六天班，明早本想睡个懒觉。睡前，朋友发来一条语音。',
+        dialogue:'“搬家师傅爽约了，明早能来搭把手吗？”',
+        choices:[
+          ['说我早上来不了，帮忙打听别的师傅。', [3,2,1,0]],
+          ['先答应下来，路上补会儿觉也行。', [1,0,3,0]],
+          ['想说不，又不知道怎么开口，先晚点回。', [0,1,2,3]],
+          ['回一句“我明天不行”，就不展开说了。', [2,3,0,2]]
+        ]
+      },
+      {
+        title:'一句重话', place:'亲密关系',
+        setting:'伴侣回家时脸色很差。你问今天过得怎么样，对方突然提高了音量。',
+        dialogue:'“能不能别一回来就问个不停？”',
+        choices:[
+          ['回一句“那你自己待着吧”，转身进房间。', [0,2,0,3]],
+          ['赶紧说声抱歉，去倒杯水放在桌上。', [1,0,3,1]],
+          ['说“刚才那句我听了有点疼，晚点再聊吧”。', [3,3,0,0]],
+          ['让对方先缓缓，等气氛好些再问发生了什么。', [2,2,1,1]]
+        ]
+      },
+      {
+        title:'被看见的瞬间', place:'职场',
+        setting:'例会结束，平时话很少的同事特地走到你旁边，夸了你昨天做的方案。',
+        dialogue:'“那个开头真好，一下子就把我吸引住了。”',
+        choices:[
+          ['笑着说“哪有，都是大家的功劳”。', [1,1,3,1]],
+          ['心里一暖，简单道谢后就聊起别的事。', [2,2,0,2]],
+          ['有点不自在，先说起自己没改好的地方。', [0,1,2,2]],
+          ['说“谢谢！我来回试了好多遍，听你说完好开心”。', [3,3,0,0]]
+        ]
+      },
+      {
+        title:'饭桌上的玩笑', place:'友情',
+        setting:'朋友在聚餐时讲起一件你的旧糗事，大伙儿都笑了。你其实有点介意。',
+        dialogue:'“还有后半段呢，要不要我接着说？”',
+        choices:[
+          ['笑着打个岔，散场后再跟朋友说我的感受。', [2,2,2,0]],
+          ['看着朋友说“这段留给咱俩就好”。', [3,3,0,0]],
+          ['跟着笑，免得大家一下子都不说话了。', [1,0,3,2]],
+          ['借口去接个电话，想先离开一会儿。', [1,2,0,3]]
+        ]
+      },
+      {
+        title:'夜里的工作群', place:'职场',
+        setting:'晚上十点，同事发来一个文件。你刚洗完澡，打算早点睡。',
+        dialogue:'“明天要汇报，今晚方便帮我看看吗？”',
+        choices:[
+          ['告诉对方今晚不看消息了，明早九点可以聊。', [3,3,0,0]],
+          ['先不点开，明早到办公室再说。', [1,2,0,3]],
+          ['问问最担心哪一页，留十分钟一起看看。', [3,2,2,0]],
+          ['怕对方一个人忙不过来，把整份都看完。', [1,0,3,0]]
+        ]
+      }
+    ];
+    const shells = [
+      {
+        name:'温柔的刺猬', center:[.75,1.35,1.55,2.15],
+        tired:'听见一句重话，心里可能同时响起两种声音。一边想把刺竖起来，一边又怕自己刺痛了谁。光是来回犹豫，就已经很耗力气。',
+        need:'也许你希望，在你还没找到合适的措辞时，对方愿意等一等，听你把在意的地方慢慢讲完。',
+        practice:'“这句话让我有点难受。我想缓一会儿，等我准备好再接着聊。”'
+      },
+      {
+        name:'随时待命的修补者', center:[1,.5,2.6,.7],
+        tired:'你可能很会接住别人的为难。事情安排妥当以后，留给自己的时间却只剩下一点，连一句“其实我很累”都来不及说。',
+        need:'你也许想知道，哪怕今天帮不上忙，彼此依然亲近。你也可以偶尔做那个先被照顾的人。',
+        practice:'“我想听听你遇到的难处，也想先看看自己还有多少力气，晚点答复你。”'
+      },
+      {
+        name:'安静的岛屿', center:[1.3,2.15,.25,2.55],
+        tired:'退回自己的空间，能让你安静下来。只是当你想重新靠近时，解释刚才为什么离开，或许又要花上一番力气。',
+        need:'你可能很珍惜可以自由进出的距离。沉默的时候有人尊重这份安静，想说话时也有人在。',
+        practice:'“我想先自己待一会儿。晚饭后，我再来找你，好吗？”'
+      },
+      {
+        name:'松弛的同行者', center:[2.75,2.7,.4,.2],
+        tired:'你好像常能把自己的安排讲清楚。遇到对方没法马上回应的时刻，一直由你来提议下一步，也可能会累。',
+        need:'也许你期待一种有来有往的默契。有些时候，对方也能主动开口，问问你想怎么过。',
+        practice:'“我的想法先说到这里。这次也想听听你会怎么安排。”'
+      },
+      {
+        name:'细心的听风者', center:[1.55,1.25,1.8,1.2],
+        tired:'你很容易留意到气氛里的细微变化。话音停了一下，消息晚了一点，脑子里就可能悄悄排演起好几种解释。',
+        need:'你也许想听见一点明确的回应。知道对方此刻怎么想，你才有空听见自己还想说些什么。',
+        practice:'“我注意到你刚才停了一下。方便告诉我，那会儿你在想什么吗？”'
+      },
+      {
+        name:'暖心的摆渡人', center:[2.15,1.85,1.55,.45],
+        tired:'你愿意配合，也知道自己有安排。为了找到一个两边都舒服的办法，最后多走几步的常常是你。',
+        need:'你可能也想有人替你留意末班车、截止时间，或那个盼了一周的懒觉。你的方便也值得被问一句。',
+        practice:'“这部分我可以帮上忙。剩下的，咱们再找一个人一起分担吧。”'
+      },
+      {
+        name:'慢热的守灯人', center:[1.85,2,.9,1.35],
+        tired:'你会先看一看彼此的距离，再决定要说多少。有时等到气氛合适了，最初那点委屈已经被你悄悄收了起来。',
+        need:'或许你希望有一段可以慢慢开口的时间。哪怕话说到一半才发现自己还介意，也可以回头再谈。',
+        practice:'“有件小事我当时没想好怎么说。现在想再聊两句，你方便吗？”'
+      }
+    ];
+    const distance = (a,b) => a.reduce((sum,value,i) => sum+(value-b[i])**2,0);
+    function readChoices(answers) {
+      const sums = axes.map((_,axis) => answers.reduce((sum,choice) => sum+choice[1][axis],0));
+      const mean = sums.map(value => value/answers.length);
+      const shell = shells.reduce((best,s) => distance(mean,s.center)<distance(mean,best.center) ? s : best);
+      const example = answers.reduce((best,choice,i) =>
+        distance(choice[1],shell.center)<distance(answers[best][1],shell.center) ? i : best,0);
+      return { shell, levels:sums.map(value => value/(3*answers.length)), example };
+    }
+
+    // 同一幅雷达图用于页面和高清导出，坐标相对绘图区计算。
+    function drawRadar(ctx,x,y,w,h,levels) {
+      ctx.save();
+      const scale = Math.min(w/592,h/374);
+      ctx.translate(x+w/2,y+h/2);
+      ctx.scale(scale,scale);
+      const points = [[0,-125],[125,0],[0,125],[-125,0]];
+      function outline(ratios) {
+        ctx.beginPath();
+        points.forEach(([px,py],i) => ctx.lineTo(px*ratios[i],py*ratios[i]));
+        ctx.closePath();
+      }
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#dfdfd3';
+      for (let i=4;i>0;i--) {
+        outline(axes.map(() => i/4));
+        ctx.fillStyle = i%2 ? '#fcfaf3' : '#f4f5ec';
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.setLineDash([4,6]);
+      for (const [px,py] of points) {
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(px,py); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      const wash = ctx.createLinearGradient(-35,-126,40,125);
+      wash.addColorStop(0,'rgba(122,154,139,.64)');
+      wash.addColorStop(1,'rgba(230,184,156,.52)');
+      outline(levels);
+      ctx.lineJoin='round';
+      ctx.lineWidth=3; ctx.strokeStyle='#608373'; ctx.fillStyle=wash;
+      ctx.fill(); ctx.stroke();
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font='25px "PingFang SC","Microsoft YaHei",sans-serif';
+      points.forEach(([px,py],i) => {
+        ctx.beginPath(); ctx.arc(px*levels[i],py*levels[i],6,0,2*Math.PI);
+        ctx.fillStyle='#fffef7'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#425a50';
+        ctx.fillText(axes[i],px*1.73,py*1.26,146);
+      });
+      ctx.restore();
+    }
+
+    let index=0, locked=false;
+    const answers=[];
+    const ordinal='一二三四五六';
+    function enter(id) {
+      const area=$(id);
+      area.hidden=false;
+      area.classList.remove('enter');
+      void area.offsetWidth;
+      area.classList.add('enter');
+    }
+    function showScene(initial=false) {
+      const scene=scenes[index];
+      locked=false;
+      $('act').textContent='第'+ordinal[index]+'幕 · '+scene.place;
+      $('marks').replaceChildren(...scenes.map((_,i) => {
+        const mark=document.createElement('span');
+        mark.className=i===index?'now':i<index?'done':'';
+        return mark;
+      }));
+      $('scene-title').textContent=scene.title;
+      $('setting').textContent=scene.setting;
+      $('dialogue').textContent=scene.dialogue;
+      $('rewind').hidden=index===0;
+      $('replies').replaceChildren(...scene.choices.map((choice,i) => {
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='reply';
+        button.setAttribute('aria-pressed',String(answers[index]===choice));
+        const letter=document.createElement('span');
+        letter.setAttribute('aria-hidden','true');
+        letter.textContent='ABCD'[i];
+        const text=document.createElement('span');
+        text.textContent=choice[0];
+        button.append(letter,text);
+        button.onclick=() => {
+          if (locked || checkSafetyCrisis(choice[0])) return;
+          locked=true;
+          answers[index]=choice;
+          for (const item of $('replies').children) item.setAttribute('aria-pressed',String(item===button));
+          setTimeout(() => {
+            if (++index===scenes.length) finish();
+            else showScene();
+          },240);
+        };
+        return button;
+      }));
+      enter('stage');
+      if (!initial) {
+        $('scene-title').focus({preventScroll:true});
+        if ($('stage').getBoundingClientRect().top<0) $('stage').scrollIntoView();
+      }
+    }
+    $('rewind').onclick=() => {
+      if (locked || index===0) return;
+      index--;
+      showScene();
+    };
+    async function finish() {
+      $('stage').hidden=true;
+      $('waiting').hidden=false;
+      const {shell,levels,example}=readChoices(answers);
+      const {name,tired,need,practice}=shell;
+      const note=await askHealingJSON(
+        '用温和、具体、不下诊断的中文，结合这六幕里真实的选择，给参与者写一封简短的第二人称关系观察。尊重拒绝和独处，不给性格定论。只输出 JSON，tired 是可能累在哪里，need 是可能的内在需求，各 35 至 75 字。practice 是可直接说给对方听的一句边界练习，45 字以内。',
+        JSON.stringify({原型:name,片段:answers.map((a,i) => [scenes[i].setting,scenes[i].dialogue,a[0]])}),
+        () => ({tired,need,practice}),
+        value => value && ['tired','need','practice'].every(key =>
+          typeof value[key]==='string' && value[key].trim().length>=6 && value[key].length<=(key==='practice'?60:100))
+      );
+      $('waiting').hidden=true;
+      if (!note) { index=scenes.length-1; showScene(); return; }
+      $('shell').textContent=name;
+      $('memory').textContent='回看第'+ordinal[example]+'幕「'+scenes[example].title+'」，你选择了'+answers[example][0];
+      for (const part of ['tired','need','practice']) $(part).textContent=note[part];
+      const radar=$('radar');
+      const chart=(ctx,x,y,w,h) => drawRadar(ctx,x,y,w,h,levels);
+      chart(radar.getContext('2d'),0,0,radar.width,radar.height);
+      radar.setAttribute('aria-label','四维关系雷达图，'+axes.map((axis,i) =>
+        axis+' '+Math.round(levels[i]*18)+' / 18').join('，'));
+      $('save').onclick=() => exportHealingCard({
+        kicker:'关系小剧场', title:name, subtitle:'六幕日常里的关系保护壳', accent:'#7A9A8B',
+        art:chart, artHeight:354,
+        sections:[{label:'容易累的地方',text:note.tired},{label:'心里想要的',text:note.need}],
+        quote:note.practice, filename:'心尖儿-关系小剧场'
+      });
+      enter('report');
+      window.scrollTo(0,0);
+      $('shell').focus({preventScroll:true});
+    }
+    $('again').onclick=() => {
+      index=0; answers.length=0;
+      $('report').hidden=true;
+      window.scrollTo(0,0);
+      showScene();
+    };
+    showScene(true);
+  })();
+  </script>
+</body>
+</html>
