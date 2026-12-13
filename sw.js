@@ -1,7 +1,7 @@
 'use strict';
 
 // 每次发布清单内的内容变更都要递增版本。同域下的不同项目目录各用自己的缓存。
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'xinjianer:' + encodeURIComponent(SCOPE) + ':';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -12,15 +12,23 @@ const REQUIRED = [
   'games/02-mood-palette/index.html',
   'games/03-worry-shredder/index.html',
   'games/04-boundary-theater/index.html',
+  'games/04-boundary-theater/chat.js',
   'games/05-mind-untangle/index.html',
   'games/06-ripple-pond/index.html',
   'games/07-my-island/index.html',
   'games/07-my-island/objects.js',
   'games/07-my-island/scene.js',
   'games/07-my-island/island.js',
+  'games/08-lakeside-photo/index.html',
+  'games/08-lakeside-photo/scene.js',
+  'games/08-lakeside-photo/camera.js',
+  'games/09-rain-window/index.html',
+  'games/09-rain-window/window.js',
+  'games/09-rain-window/sound.js',
   'manifest.json',
   'shared/theme.css',
   'shared/core.js',
+  'shared/journal.js',
   'shared/art/lake.jpg',
   'shared/art/01.png',
   'shared/art/02.png',
@@ -29,6 +37,8 @@ const REQUIRED = [
   'shared/art/05.png',
   'shared/art/06.png',
   'shared/art/07.png',
+  'shared/art/08.png',
+  'shared/art/09.png',
   'shared/icons/icon-192.png',
   'shared/icons/icon-512.png',
   'shared/icons/apple-touch-icon.png'

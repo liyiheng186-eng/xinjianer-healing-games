@@ -53,13 +53,17 @@
     .install-steps strong { display:block; margin-bottom:3px; font-weight:600; line-height:1.5; }
     #xj-install p { color:#696056; }
     #xj-install .install-note { font-size:15px; line-height:1.8; }
-    .collection-title {
-      display:flex; justify-content:center; align-items:center; gap:14px;
-      font:700 24px/1.5 var(--serif); letter-spacing:.09em; margin:32px 0 22px; color:#3f5145;
+    .collection-head {
+      display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin:28px 0 20px;
     }
-    .collection-title svg { width:45px; color:var(--sage); }
-    .collection-title svg:last-child { transform:scaleX(-1); }
-    .postcards { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:12px; }
+    .collection-title { display:flex; align-items:center; gap:10px; font-size:24px; letter-spacing:.06em; color:#3f5145; }
+    .collection-title svg { width:40px; color:var(--sage); }
+    #open-journal { justify-self:end; gap:7px; padding:9px 16px; font-size:14px; }
+    #moods { display:flex; justify-content:space-between; gap:6px; }
+    #moods .chip { padding:7px 16px; font-size:14px; border-color:transparent; }
+    #moods [aria-pressed=false] { color:#625e55; background:#efebe34d; }
+    #moods [aria-pressed=false]:hover { background:#e9eee6; }
+    .postcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
     .postcard {
       --wash:#edf3ec; --color:#4d7561;
       display:flex; flex-direction:column; border:1px solid #eae4da; border-radius:22px;
@@ -94,38 +98,90 @@
       .postcard:hover .enter-card { background:var(--color); color:white; transform:translateX(2px); }
     }
     .postcard:active { transform:scale(.985); }
-    @media(min-width:1051px) and (max-height:840px) {
-      .xj-bar { min-height:clamp(68px,9.8vh,82px); }
-      .lake { min-height:clamp(236px,35vh,292px); padding-block:25px; }
+    #journal { width:min(490px,92vw); background:linear-gradient(#eef4e8,transparent 150px),#fffcf6; }
+    #journal[open] { display:flex; flex-direction:column; overflow:hidden; }
+    #journal-title { flex:none; margin-bottom:8px; }
+    #journal-close { width:44px; height:44px; top:12px; right:12px; }
+    #journal-close:focus-visible { outline-offset:-4px; }
+    #journal-body,#journal-confirm { overflow:auto; overscroll-behavior:contain; padding:0 3px 6px; margin:0 -3px; }
+    #journal-body>p,.journal-tools p { font-size:13px; }
+    .journal-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    #journal-status:not(:empty) { margin-top:10px; color:#895539; }
+    #journal-empty { text-align:center; padding:18px 6px 0; }
+    #journal-empty img { mix-blend-mode:multiply; }
+    #journal-empty h3,#journal-confirm h3 { color:#605445; margin:12px 0 8px; font-size:19px; }
+    #journal-empty p { max-width:22em; margin:0 auto 18px; line-height:1.85; }
+    #journal-confirm p { line-height:1.9; }
+    #journal-delete { background:#995941; }
+    #journal-more { display:flex; margin:16px auto 0; }
+    #journal-clear { flex:none; padding:6px; min-height:42px; font-size:13px; letter-spacing:0; color:#945842; }
+    #journal-body :focus-visible { outline-offset:-2px; }
+    .entry { padding:16px; background:#fffefa; border:1px solid var(--line); border-radius:17px; margin-top:13px; }
+    .entry header { display:flex; align-items:baseline; justify-content:space-between; gap:4px; flex-wrap:wrap; margin-bottom:12px; }
+    .entry h3 { font-size:17px; color:var(--green); }
+    .entry time { font-size:12px; color:var(--muted); }
+    .entry .swatches { display:flex; justify-content:space-around; font-size:12px; color:#645f58; text-align:center; }
+    .swatches span::before {
+      content:""; display:block; margin:0 auto 5px; width:clamp(22px,7vw,35px); aspect-ratio:1;
+      border-radius:50%; background:radial-gradient(circle at 35% 23%,#fffd,transparent 28%),var(--sample,#f3eee7);
+      box-shadow:inset 1px 2px 4px #ffffff65,inset -2px -3px 7px #70563915,0 2px 4px #4a402314;
+    }
+    .ink .swatches span::before {
+      width:clamp(38px,11vw,54px); background:var(--sample);
+      box-shadow:inset 8px 2px 17px #fffc,2px -2px 1px #d6cbb345;
+      border-radius:60% 39% 55% 44%; transform:rotate(18deg); margin-bottom:8px;
+    }
+    .entry .levels { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 14px; font-size:13px; }
+    .levels span::after {
+      content:""; display:block; height:5px; background:linear-gradient(to right,#769798 var(--amount),#efede5 var(--amount));
+      border-radius:9px; margin-top:4px;
+    }
+    .entry .journal-link { display:inline-flex; align-items:center; min-height:44px; margin:3px 0 -9px; font-size:14px; color:var(--green); }
+    .entry .snapshot { display:flex; align-items:center; gap:12px; }
+    .snapshot canvas { width:36%; border-radius:10px; }
+    .entry.photo img { display:block; width:min(100%,320px); margin:auto; box-shadow:var(--shadow); }
+    @media(max-width:370px) {
+      #journal { padding:19px 14px; }
+      .entry { padding:12px; }
+      .entry .levels { gap:10px 7px; font-size:12px; }
+      .entry time,.entry .swatches { font-size:11px; }
+      .entry .snapshot p { font-size:13px; }
+    }
+    @media(min-width:1051px) and (max-height:975px) {
+      .xj-bar { min-height:clamp(64px,8.7vh,82px); }
+      .lake { min-height:clamp(221px,30vh,292px); padding-block:22px; }
       .lake>img { width:90%; left:auto; object-position:55% 53%; }
       .lake::before { background:linear-gradient(96deg,#fff7e9 11%,#fff7e9c9 31%,transparent 56%); }
       .lake h1 { font-size:clamp(35px,3.26vw,46px); }
       .lake p { margin:8px 0 21px; }
-      .collection-title { margin:22px 0 17px; font-size:23px; }
-      .card-body { padding-top:7px; padding-bottom:16px; }
-      .card-body p { margin:4px 0 16px; }
-      .painting { max-height:20vh; }
+      .collection-head { margin:18px 0 15px; }
       .xj-foot { padding:25px 18px 20px; }
     }
-    @media (min-width:1181px) {
-      .xj-bar,.home { width:min(94%,1290px); }
-      .card-body { padding-inline:10px; }
+    @media(min-width:901px) {
+      .xj-bar,.home { width:min(92%,1240px); }
+      .postcard { flex-direction:row; }
+      .painting { width:45%; flex:none; aspect-ratio:auto; background:linear-gradient(105deg,var(--wash),#fffefa); }
+      .painting img { top:5%; width:99%; height:90%; }
+      .card-body { padding:clamp(14px,1.25vw,20px) clamp(11px,1.5vw,22px) clamp(14px,1.2vw,20px) 4px; }
+      .card-body p { margin-bottom:15px; }
+    }
+    @media(min-width:901px) and (max-height:975px) {
+      .card-body { padding-block:clamp(10px,5vh - 28px,17px); }
+      .card-body p { margin:3px 0 clamp(7px,5vh - 31px,14px); }
+      .postcards { row-gap:clamp(10px,4vh - 21px,16px); }
+    }
+    @media(min-width:901px) and (max-width:1110px) {
+      .painting { width:40%; }
       .card-body p { font-size:13px; }
-      .card-meta { gap:5px; font-size:11px; }
-      .tag { padding:3px 7px; }
+      .tag { padding-inline:6px; }
+      .card-meta { font-size:11px; gap:4px; }
       .enter-card { width:25px; height:25px; }
+      .collection-head { grid-template-columns:auto 1fr auto; }
+      #moods .chip { padding-inline:10px; }
     }
-    @media(min-width:1181px) and (max-width:1320px) {
-      .card-meta .duration svg { display:none; }
-    }
-    @media(max-width:1180px) {
-      .postcards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
-      .postcard:last-child:nth-child(3n+1) { grid-column:1/-1; flex-direction:row; }
-      .postcard:last-child:nth-child(3n+1) .painting { width:46%; max-height:180px; background:linear-gradient(95deg,var(--wash),#fffefa); }
-      .postcard:last-child:nth-child(3n+1) .card-body { padding:22px 6% 22px 0; }
-      .card-body { padding:12px 18px 18px; }
-      .card-body h3 { font-size:22px; }
-      .card-body p { font-size:14px; }
+    @media(max-width:900px) {
+      .collection-head { grid-template-columns:1fr auto; margin:22px 0 15px; }
+      #moods { grid-column:1/-1; grid-row:2; justify-content:center; }
       .lake { min-height:246px; }
     }
     @media(max-width:800px) {
@@ -148,7 +204,12 @@
       #wander,#install { min-height:44px; font-size:13px; padding:9px 13px; gap:6px; }
       #install { padding-inline:11px; }
       #wander svg { width:16px; height:16px; }
-      .collection-title { margin:24px 0 16px; font-size:21px; gap:10px; }
+      .collection-title { font-size:21px; gap:7px; }
+      .collection-head { margin:18px 0 14px; gap:9px; }
+      #open-journal { font-size:13px; padding-inline:11px; }
+      #moods { gap:3px; justify-content:space-between; }
+      #moods .chip { flex:auto; min-height:40px; font-size:clamp(12px,3.42vw,14px); padding:8px 1px; }
+      #moods [aria-pressed=false] { background:#f0ece4; }
       .collection-title svg { width:37px; }
       .postcards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
       .card-body { padding:9px 14px 15px; }
@@ -159,10 +220,10 @@
       .enter-card { width:25px; height:25px; }
       .enter-card svg { width:15px; }
       .postcard { border-radius:18px; }
-      .postcard:last-child:nth-child(odd) { grid-column:1/-1; flex-direction:row; }
-      .postcard:last-child:nth-child(odd) .painting { width:43%; background:linear-gradient(95deg,var(--wash),#fffefa); }
-      .postcard:last-child:nth-child(odd) .painting img { top:5%; }
-      .postcard:last-child:nth-child(odd) .card-body { padding:14px 12px; }
+      .postcard.wide { grid-column:1/-1; flex-direction:row; }
+      .postcard.wide .painting { width:43%; background:linear-gradient(95deg,var(--wash),#fffefa); }
+      .postcard.wide .painting img { top:5%; }
+      .postcard.wide .card-body { padding:14px 12px; }
     }
     @media(max-width:410px) {
       .lake:has(#install:not([hidden]))>img { object-position:70% 58%; }
@@ -177,6 +238,9 @@
       .tag { padding-inline:5px; }
     }
     @media(max-width:359px) {
+      .collection-title { font-size:19px; }
+      .collection-title svg { width:27px; }
+      #open-journal { padding-inline:9px; gap:4px; }
       .lake { min-height:239px; padding:20px 13px; }
       .lake:has(#install:not([hidden]))>img { height:73%; object-position:65% 58%; }
       #wander,#install { padding-inline:9px; gap:4px; }
@@ -208,15 +272,29 @@
       </div>
     </section>
     <section aria-labelledby="catalog">
-      <h2 class="collection-title" id="catalog">
-        <svg viewBox="0 0 48 26" aria-hidden="true"><g id="leaves" fill="currentColor">
-          <path d="M45 18Q22 18 4 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>
-          <path d="M33 17Q26 3 17 3q3 10 16 14M27 16Q21 24 8 20q9-6 19-4M15 12Q5 10 1 2q10 0 14 10"/>
-          <circle cx="39" cy="10" r="3.2" fill="#e6b89c"/>
-        </g></svg>
-        疗愈小游戏
-        <svg viewBox="0 0 48 26" aria-hidden="true"><use href="#leaves"/></svg>
-      </h2>
+      <div class="collection-head">
+        <h2 class="collection-title" id="catalog">
+          <svg viewBox="0 0 48 26" aria-hidden="true"><g fill="currentColor">
+            <path d="M45 18Q22 18 4 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"/>
+            <path d="M33 17Q26 3 17 3q3 10 16 14M27 16Q21 24 8 20q9-6 19-4M15 12Q5 10 1 2q10 0 14 10"/>
+            <circle cx="39" cy="10" r="3.2" fill="#e6b89c"/>
+          </g></svg>
+          疗愈小游戏
+        </h2>
+        <div id="moods" role="group" aria-label="此刻状态速选">
+          <button class="chip" aria-pressed="true">全部</button>
+          <button class="chip" aria-pressed="false">想放空</button>
+          <button class="chip" aria-pressed="false">有点烦</button>
+          <button class="chip" aria-pressed="false">想表达</button>
+          <button class="chip" aria-pressed="false">理关系</button>
+          <button class="chip" aria-pressed="false">看故事</button>
+        </div>
+        <button class="chip" id="open-journal" aria-haspopup="dialog" aria-expanded="false" aria-controls="journal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V5q0-2 2-2h12v18H7a2 2 0 1 1 0-4h12M3 8h4m-4 5h4M12 3v7l2-1.6 2 1.6V3"/></svg>
+          我的心情手帐
+        </button>
+      </div>
+      <p id="count" role="status" class="sr-only"></p>
       <div class="postcards"></div>
     </section>
   </main>
@@ -237,7 +315,34 @@
       </div>
     </a>
   </template>
+  <dialog id="journal" class="xj-modal" aria-labelledby="journal-title">
+    <button class="icon-btn" id="journal-close" aria-label="关闭手帐"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <h2 id="journal-title">我的心情手帐</h2>
+    <div id="journal-body">
+      <div class="journal-tools">
+        <p>只保存在本机浏览器。</p>
+        <button id="journal-clear" class="btn ghost" hidden>清空本地手帐</button>
+      </div>
+      <p id="journal-status" role="status"></p>
+      <div id="journal-empty">
+        <img src="shared/art/03.png" width="162" height="108" alt="">
+        <h3>第一页，留给今天的你</h3>
+        <p>存一张墨迹色卡、一周的颜色或一座小岛，也可以带回湖边的三格照片和雨声配方。</p>
+        <a href="games/08-lakeside-photo/index.html" class="btn secondary">去湖边拍三张</a>
+      </div>
+      <div id="journal-list"></div>
+      <button id="journal-more" class="chip" hidden>翻看更早的记录</button>
+    </div>
+    <div id="journal-confirm" hidden>
+      <h3>清空这本手帐？</h3>
+      <p>所有手帐记录都会从本机删除，包括心屿时间轴里的快照和雨声配方，无法恢复。正在编辑的小岛、游戏里的每日颜色和 AI 设置会保留。</p>
+      <div class="actions"><button id="journal-keep" class="btn secondary">先留着</button><button class="btn" id="journal-delete">确认清空</button></div>
+    </div>
+  </dialog>
   <script src="shared/core.js"></script>
+  <script src="games/07-my-island/objects.js"></script>
+  <script src="games/07-my-island/scene.js"></script>
+  <script src="shared/journal.js"></script>
   <script>
     const deck = document.querySelector('.postcards');
     const template = document.querySelector('#postcard-template');
@@ -254,9 +359,24 @@
       card.querySelector('.duration span').textContent = item.minutes ? item.minutes+' 分钟' : '不限时';
       deck.append(card);
     });
+    const filters = [...document.querySelectorAll('#moods button')];
+    let visible;
+    function filter(active) {
+      filters.forEach(button=>button.setAttribute('aria-pressed',String(button===active)));
+      visible = [];
+      GAMES_REGISTRY.forEach((game,i)=>{
+        const card = deck.children[i];
+        card.hidden = active!==filters[0] && !game.moods.includes(active.textContent);
+        card.classList.remove('wide');
+        if (!card.hidden) visible.push(card);
+      });
+      if (visible.length%2) visible[visible.length-1].classList.add('wide');
+      document.querySelector('#count').textContent = active.textContent+' · '+visible.length+' 款游戏';
+    }
+    filters.forEach(button=>button.onclick=()=>filter(button));
+    filter(filters[0]);
     document.querySelector('#wander').addEventListener('click', () => {
-      const game = GAMES_REGISTRY[Math.floor(Math.random()*GAMES_REGISTRY.length)];
-      location.href = game.path;
+      location.href = visible[Math.floor(Math.random()*visible.length)].href;
     });
   </script>
 </body>

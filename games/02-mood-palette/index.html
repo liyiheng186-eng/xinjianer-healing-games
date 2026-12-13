@@ -167,6 +167,7 @@
   #history span::before { content: ""; display: block; margin: 0 auto 7px; width: 28px; height: 28px; border-radius: 50%; background: var(--sample); border: 1px dashed #cec8bc; }
   #history .recorded::before { border: 1px solid #fff; box-shadow: inset 2px 2px 4px #fff7, 0 1px 4px #60534923; }
   #history span:last-child { color: var(--green); font-weight: bold; }
+  #palette-book { margin-top:12px; font-size:14px; }
   #storage { font-size: 12px; margin: 0; }
   #bars { gap: 10px 26px; }
   #bars .amount { font-size: 14px; gap: 6px; }
@@ -268,9 +269,11 @@
     <h2>七天色彩轨迹</h2>
     <div id="history"></div>
     <p class="muted" id="storage">只在本机保留每天最后调出的颜色</p>
+    <button type="button" class="chip" id="palette-book" disabled>将这七天的颜色存入手帐</button>
   </section>
 </main>
 <script src="../../shared/core.js"></script>
+<script src="../../shared/journal.js"></script>
 <script>
 (() => {
   'use strict';
@@ -797,6 +800,14 @@
   const historyKey = 'xje.palette.days.v1';
   const localDate = date => [date.getFullYear(), date.getMonth()+1, date.getDate()].join('-');
   let cache = {};
+  const book = $('palette-book');
+  let trajectory;
+  book.onclick = () => {
+    if (!XJJournal.savePalette(trajectory)) return showToast('本机空间不足或存储受限，仍可导出配方卡。');
+    book.disabled = true;
+    book.textContent = '已存入首页手帐';
+    showToast('已收好这七天的色彩轨迹');
+  };
   function history(todayColor) {
     let saved = cache;
     let available = true;
@@ -806,6 +817,7 @@
     } catch { available = false; }
     const today = new Date();
     const week = {};
+    trajectory = [];
     $('history').textContent = '';
     for (let offset = 6; offset >= 0; offset--) {
       const date = new Date(today.getFullYear(),today.getMonth(),today.getDate()-offset);
@@ -820,9 +832,12 @@
         dot.title = color.toUpperCase();
       }
       dot.setAttribute('aria-label', dot.textContent + (week[key] ? ' ' + week[key] : ' 未调色'));
+      trajectory.push({day:key, color:week[key] || null});
       $('history').appendChild(dot);
     }
     cache = week;
+    book.disabled = !Object.keys(week).length;
+    book.textContent = '将这七天的颜色存入手帐';
     if (available) {
       try { localStorage.setItem(historyKey,JSON.stringify(week)); }
       catch { available = false; }

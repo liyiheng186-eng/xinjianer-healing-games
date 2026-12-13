@@ -1,19 +1,23 @@
 // 每条记录对应一个独立的游戏页面。路径以项目首页为基准。
 const GAMES_REGISTRY = [
-  { title:'墨迹心象', subtitle:'滴一滴墨，对折看心象', tag:'自我探索', minutes:3,
+  { title:'墨迹心象', subtitle:'滴一滴墨，对折看心象', tag:'自我探索', minutes:3, moods:['想表达','想放空'],
     path:'games/01-inkblot/index.html', art:'shared/art/01.png', color:'#716591', wash:'#efebf6' },
-  { title:'情绪调色盘', subtitle:'搅一搅此刻与期待', tag:'情绪觉察', minutes:2,
+  { title:'情绪调色盘', subtitle:'搅一搅此刻与期待', tag:'情绪觉察', minutes:2, moods:['想表达','有点烦'],
     path:'games/02-mood-palette/index.html', art:'shared/art/02.png', color:'#48786f', wash:'#e4f2ee' },
-  { title:'烦恼碎纸机', subtitle:'撕掉烦恼，或收封回信', tag:'压力释放', minutes:3,
+  { title:'烦恼碎纸机', subtitle:'撕掉烦恼，或收封回信', tag:'压力释放', minutes:3, moods:['有点烦','想表达'],
     path:'games/03-worry-shredder/index.html', art:'shared/art/03.png', color:'#aa6045', wash:'#fcebe1' },
-  { title:'关系小剧场', subtitle:'看见你的安全感与边界', tag:'关系探索', minutes:4,
+  { title:'关系小剧场', subtitle:'倒带，换一句话试试', tag:'关系探索', minutes:4, moods:['理关系','看故事'],
     path:'games/04-boundary-theater/index.html', art:'shared/art/04.png', color:'#96614b', wash:'#f8eadd' },
-  { title:'停止内耗', subtitle:'解开毛线，给念头松绑', tag:'思维松绑', minutes:2,
+  { title:'停止内耗', subtitle:'解开毛线，给念头松绑', tag:'思维松绑', minutes:2, moods:['有点烦','理关系'],
     path:'games/05-mind-untangle/index.html', art:'shared/art/05.png', color:'#4a7359', wash:'#e8f0e2' },
-  { title:'听见涟漪', subtitle:'在荷叶间弹一曲湖水', tag:'自然音乐', minutes:null,
+  { title:'听见涟漪', subtitle:'在荷叶间弹一曲湖水', tag:'自然音乐', minutes:null, moods:['想放空'],
     path:'games/06-ripple-pond/index.html', art:'shared/art/06.png', color:'#386f75', wash:'#def1f0' },
-  { title:'我的心屿', subtitle:'画一道沙纹，安放小屋', tag:'私人沙盘', minutes:null,
-    path:'games/07-my-island/index.html', art:'shared/art/07.png', color:'#86603b', wash:'#f9edd7' }
+  { title:'我的心屿', subtitle:'画一道沙纹，安放小屋', tag:'私人沙盘', minutes:null, moods:['想放空','想表达'],
+    path:'games/07-my-island/index.html', art:'shared/art/07.png', color:'#86603b', wash:'#f9edd7' },
+  { title:'湖畔照相馆', subtitle:'用三张照片讲个故事', tag:'取景故事', minutes:3, moods:['看故事','想表达'],
+    path:'games/08-lakeside-photo/index.html', art:'shared/art/08.png', color:'#945733', wash:'#fae8d0' },
+  { title:'心尖儿雨声馆', subtitle:'听雨，在雾窗上画画', tag:'自然声景', minutes:null, moods:['想放空','有点烦'],
+    path:'games/09-rain-window/index.html', art:'shared/art/09.png', color:'#506584', wash:'#e6edf6' }
 ];
 
 (() => {
@@ -519,7 +523,7 @@ const GAMES_REGISTRY = [
   });
   function exportHealingCard(options) {
     try {
-      const canvas = renderCard(options);
+      const canvas = options.canvas || renderCard(options);
       const url = canvas.toDataURL('image/png');
       if (url==='data:,') throw Error('Empty PNG');
       const link = preview.querySelector('a');
@@ -536,5 +540,6 @@ const GAMES_REGISTRY = [
       }
     } catch { showToast('这次没能生成图片，请稍后再试。'); }
   }
-  Object.assign(window, {GAMES_REGISTRY,showToast,checkSafetyCrisis,isAIEnabled,askHealingAI,askHealingJSON,exportHealingCard});
+  Object.assign(window, {GAMES_REGISTRY,showToast,checkSafetyCrisis,isAIEnabled,askHealingAI,askHealingJSON,exportHealingCard,
+    XJDialog:{show,hide}});
 })();

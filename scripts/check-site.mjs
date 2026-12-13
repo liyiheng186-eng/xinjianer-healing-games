@@ -97,6 +97,14 @@ function html(file, text) {
     'icon:shared/icons/icon-192.png', 'stylesheet:shared/theme.css', 'script:shared/core.js']) {
     assert(assets.has(asset), `${file}: 缺少 ${asset}`);
   }
+  const usesJournal = /\bXJJournal\b/.test(text) || [...assets].some(asset =>
+    asset.startsWith('script:games/') && /\bXJJournal\b/.test(read(asset.slice(7))));
+  if (usesJournal || file==='index.html') {
+    assert(assets.has('script:shared/journal.js'), file+': 缺少手帐脚本');
+  }
+  if (file==='games/03-worry-shredder/index.html') {
+    assert(!assets.has('script:shared/journal.js'), '烦恼碎纸机应与手帐隔离');
+  }
 }
 
 for (const file of files) {
@@ -119,12 +127,22 @@ for (const file of files) {
 const core = read('shared/core.js'), worker = read('sw.js');
 const uncomment = list => list.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
 const registry = uncomment(core.match(/const GAMES_REGISTRY\s*=\s*\[([\s\S]*?)\];/)[1]);
+const filterGroup = read('index.html').match(/<div id="moods"[^>]*>([\s\S]*?)<\/div>/)[1];
+const filters = [...filterGroup.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m=>m[1]);
+assert.equal(filters.shift(), '全部');
+const usedFilters = new Set();
 const entries = [...registry.matchAll(/\{([^{}]+)\}/g)].map(([, item]) => {
   const path = ref('index.html', item.match(/\bpath:\s*['"]([^'"]+)/)?.[1]);
   const art = ref('index.html', item.match(/\bart:\s*['"]([^'"]+)/)?.[1]);
   assert.equal(art, `shared/art/${path.slice(6, 8)}.png`, path);
+  const png = readFileSync(join(root,art));
+  assert.equal(png.subarray(0,8).toString('hex'), '89504e470d0a1a0a', art+' 应为 PNG');
+  const moods = item.match(/\bmoods:\s*\[([^\]]+)\]/)?.[1];
+  assert(moods, path+' 缺少状态分类');
+  for (const [,name] of moods.matchAll(/['"]([^'"]+)['"]/g)) usedFilters.add(name);
   return path;
 });
+assert.deepEqual([...usedFilters].sort(),filters.sort(),'首页状态与游戏分类不一致');
 assert.deepEqual(entries.sort(), games.sort(), '游戏目录与 GAMES_REGISTRY 不一致');
 for (const [, href] of core.matchAll(/href="(\.\.\/[^"]+)"/g)) for (const page of games) ref(page, href);
 const version = worker.match(/const CACHE_VERSION\s*=\s*['"]([^'"]+)/)[1];

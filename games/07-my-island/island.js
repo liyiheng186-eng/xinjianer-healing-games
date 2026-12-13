@@ -16,7 +16,7 @@
     return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
   };
   const sizes=[126,80,84,143,138,134,126,105,102,76,85,97,90,78,125,142,78,124,83,93];
-  const maxItems=80, maxStrokes=200, maxLength=3000;
+  const {valid,maxItems,maxStrokes,maxLength}=IslandScene;
   const inspirations=[
     '给自己建一个不用解释的地方。',
     '如果风也会累，它会停在哪棵树下？',
@@ -35,17 +35,6 @@
     return {weather:0,sky:null,strokes:[{points,road:false}],items};
   }
 
-  // 只接受本页产生的有限坐标和颜色。快照分日存放，平时画沙只写一份草稿。
-  function valid(s) {
-    const between=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
-    return s && Number.isInteger(s.weather) && !!weather[s.weather] && (s.sky===null||color(s.sky)) &&
-      Array.isArray(s.items) && s.items.length<=maxItems && s.items.every(i=>
-        i && Number.isInteger(i.id) && !!sizes[i.id] && between(i.x,0,W) && between(i.y,0,H) &&
-        between(i.size,46,208) && between(i.angle,0,360)) &&
-      Array.isArray(s.strokes) && s.strokes.length<=maxStrokes && s.strokes.every(t=>
-        t && typeof t.road==='boolean' && Array.isArray(t.points) && t.points.length>=2 &&
-        t.points.length<=maxLength && !(t.points.length%2) && t.points.every(n=>between(n,-W,W*2)));
-  }
   function load(key) {
     try {
       const value=JSON.parse(localStorage.getItem(key));
@@ -363,7 +352,7 @@
   };
 
   function storeDay(date) {
-    if(save(snapshotKey+date,draft)) showToast('已收进时间轴 · '+date);
+    if(save(snapshotKey+date,draft)) showToast('已收进手帐与时间轴 · '+date);
     else showToast('快照未能保存，可以先存一张明信片。');
   }
   $('snap').onclick=()=>{
@@ -394,7 +383,7 @@
     strip.scrollLeft=current.offsetLeft-strip.offsetLeft-(strip.clientWidth-current.offsetWidth)/2;
     update(true);
   }
-  function timeline(open) {
+  function timeline(open,day) {
     cancel();
     if(open) {
       dates=[];
@@ -418,7 +407,11 @@
     $('archive').hidden=!open;
     $('snap').hidden=$('edit').hidden=open;
     $('timeline').textContent=open?'回到小岛':'时间轴';
-    if(open) browse(dates.length-1);
+    if(open) {
+      const index=dates.indexOf(day);
+      if(day && index<0) showToast('这张快照暂时读不到，先看看最近的一张。');
+      browse(index<0?dates.length-1:index);
+    }
     else {
       viewing=null; scene=draft; readMood(); update(true);
     }
@@ -449,4 +442,6 @@
   });
   motion.addEventListener?.('change',requestDraw);
   readMood(); update(true);
+  const day=location.hash.match(/^#day=(\d{4}-\d{2}-\d{2})$/)?.[1];
+  if(day) timeline(true,day);
 })();

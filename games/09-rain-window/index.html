@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="心尖儿">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../shared/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../shared/icons/icon-192.png">
+  <template id="app-manifest"><link rel="manifest" href="../../manifest.json"></template>
+  <title>心尖儿雨声馆 · 心尖儿</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    body[data-game] {
+      background:radial-gradient(ellipse at 18% 10%,#dae7e9,transparent 54%),
+        radial-gradient(ellipse at 85% 42%,#fbebd3,transparent 57%),var(--paper);
+    }
+    .xj-bar,.game-shell { width:min(94%,644px); }
+    .xj-bar { position:relative; gap:0; min-height:68px; }
+    .xj-bar h1 {
+      position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap;
+      color:#395b56; font-size:clamp(21px,6vw,29px); letter-spacing:.08em;
+    }
+    .xj-bar .ai-trigger { display:none; }
+    .xj-bar .back-link { width:44px; height:44px; padding:0; font-size:0; margin:0; gap:0; }
+    .xj-bar svg,.game-shell svg {
+      width:20px; height:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.6;
+    }
+    .game-shell button,#postcard {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px;
+      padding:0 12px; border-radius:30px; font-size:14px; line-height:1.3; white-space:nowrap;
+      color:var(--green); border:none; background:transparent; transition:background .22s,color .22s;
+    }
+    #postcard { padding-inline:6px; }
+    .game-shell .primary,.game-shell button[aria-pressed=true] { color:white; background:var(--green); }
+    .glass,.mixer { background:#fffdf8; border-radius:26px; box-shadow:var(--shadow); }
+    .glass { padding:5px; }
+    .pane { position:relative; }
+    #rain {
+      display:block; width:100%; height:auto; border-radius:22px; background:#3c5366; cursor:crosshair;
+      touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    }
+    #rain:focus-visible { outline-offset:-5px; outline-color:#fffcdf; }
+    #hint {
+      position:absolute; bottom:5%; width:100%; text-align:center; font-size:14px; letter-spacing:.07em;
+      color:#fffbea; text-shadow:0 1px 5px #203342,0 1px 10px #162937; pointer-events:none; transition:opacity .4s;
+    }
+    .tools,.presets,.timer,.journal { display:flex; align-items:center; }
+    .tools { padding:6px 5px 1px; }
+    #listen { min-width:120px; padding-inline:18px; margin-left:auto; font-size:15px; }
+    #listen[aria-pressed=true] { color:#385e51; background:#e5efe8; }
+    #listen[aria-pressed=true] .play,#listen[aria-pressed=false] .speaker { display:none; }
+    .mixer { padding:15px 22px 8px; margin-top:14px; }
+    .presets { gap:5px; padding:4px; border-radius:28px; background:#edf1ec; }
+    .presets button { flex:1; padding:0; min-height:41px; }
+    .tracks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 34px; margin:18px 0 4px; }
+    .tracks label { display:grid; align-items:center; grid-template-columns:auto 1fr auto; column-gap:7px; font-size:14px; color:#4b5049; }
+    .tracks svg { color:var(--tone); }
+    .tracks span,.timer { font-variant-numeric:tabular-nums; color:#716e65; font-size:13px; }
+    .tracks input {
+      appearance:none; -webkit-appearance:none; display:block; grid-column:1/-1; cursor:pointer; width:100%; min-width:0;
+      height:42px; margin:0; padding:0; border:0; background:transparent; touch-action:pan-y;
+      --rail:linear-gradient(to right,var(--tone) var(--level),#e9e7df var(--level));
+    }
+    .tracks input::-webkit-slider-runnable-track { height:5px; border-radius:6px; background:var(--rail); }
+    .tracks input::-moz-range-track { height:5px; border-radius:6px; background:var(--rail); }
+    .tracks input::-webkit-slider-thumb {
+      appearance:none; -webkit-appearance:none; margin-top:-7px; width:19px; height:19px;
+      border:3px solid #fffdf8; border-radius:50%; background:var(--tone); box-shadow:0 1px 5px #43392f42;
+    }
+    .tracks input::-moz-range-thumb {
+      width:13px; height:13px; border:3px solid #fffdf8; border-radius:50%; background:var(--tone); box-shadow:0 1px 5px #43392f42;
+    }
+    .timer { gap:6px; border-top:1px solid #ebe7de; padding-top:9px; }
+    .timer span { display:flex; gap:6px; align-items:center; margin-right:auto; color:#52655b; }
+    .timer button { font-size:13px; padding:0 10px; }
+    .timer button[aria-pressed=true] { background:#f9e8d3; color:#8c5628; }
+    .journal { justify-content:center; gap:12px; margin-top:15px; }
+    .journal button { background:#fffdf8; border:1px solid #dbe2d8; padding:0 20px; }
+    .note { margin-top:10px; text-align:center; font-size:12px; color:#706c62; }
+    .xj-foot { padding-top:18px; }
+    @media (hover:hover) {
+      .game-shell button:not(:disabled):not(.primary):not([aria-pressed=true]):hover,#postcard:hover { background:#e3ebe5; }
+      #listen[aria-pressed=false]:hover { background:#365647; }
+    }
+    @media (min-width:600px) {
+      .xj-bar,.game-shell { width:min(94%,644px,max(530px,100vh - 278px)); }
+      .tracks { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px 22px; margin:13px 0 0; }
+    }
+    @media (min-width:600px) and (max-height:820px) {
+      .xj-bar { min-height:56px; }
+      .mixer { margin-top:9px; padding-block:10px 5px; }
+      .timer { padding-top:5px; }
+    }
+    @media (max-width:510px) {
+      .xj-bar { min-height:58px; }
+      .game-shell button,#postcard { gap:4px; padding:0 8px; font-size:13px; }
+      #postcard { padding-inline:3px; }
+      .game-shell svg,#postcard svg { width:18px; height:18px; }
+      #listen { min-width:107px; padding-inline:12px; font-size:14px; }
+      .mixer { padding:11px 14px 6px; margin-top:10px; border-radius:22px; }
+      .presets { gap:2px; padding:3px; }
+      .presets button { padding:0; }
+      .tracks { gap:3px 22px; margin-top:14px; }
+      .tracks label { column-gap:5px; font-size:13px; }
+      .tracks span { font-size:12px; }
+      .timer { gap:2px; padding-top:6px; }
+      .journal { gap:7px; margin-top:11px; }
+      .journal button { padding:0 14px; }
+      #hint { font-size:12px; }
+    }
+    @media (max-width:359px) {
+      .xj-bar { min-height:54px; }
+      .mixer { padding-inline:10px; }
+      .tracks { column-gap:15px; }
+      .tracks label { column-gap:3px; }
+      .timer button { padding:0 6px; }
+      .timer span { gap:3px; }
+      .journal button { padding:0 9px; }
+      .tools { padding-inline:2px; }
+    }
+  </style>
+</head>
+<body data-game="09">
+  <main class="game-shell">
+    <div id="head">
+      <h1>心尖儿雨声馆</h1>
+      <button id="postcard" aria-label="导出今日雨窗明信片 PNG" title="导出今日雨窗明信片 PNG">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="9.5" r="1.3"/></svg>明信片
+      </button>
+    </div>
+    <section class="glass" aria-label="雨窗涂鸦">
+      <div class="pane">
+        <canvas id="rain" width="1200" height="800" tabindex="0" aria-label="起雾的雨窗。手指滑动或用方向键擦出图案，停下几秒后雾气会再次聚拢。"></canvas>
+        <p id="hint">在雾上画一画，看灯火透出来</p>
+      </div>
+      <div class="tools">
+        <button id="clear">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 9-11q1-1 2 0l5 4q1 1 0 2l-8 9H7l-3-2q-1-1 0-2ZM8 11l8 6m-6 3h11"/></svg>擦净
+        </button>
+        <button id="fog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4q4 0 4-3M5 12h13a3 3 0 1 0-3-3M3 16h10q4 0 3 4M20 16h1"/></svg>重新起雾
+        </button>
+        <button id="listen" class="primary" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 5q0-2 2-1l11 7q1 1 0 2L9 20q-2 1-2-1Z" fill="currentColor" stroke="none"/><path class="speaker" d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+          <span>开始听雨</span>
+        </button>
+      </div>
+    </section>
+    <section class="mixer" aria-label="六轨自然声景">
+      <div class="presets" role="group" aria-label="快捷配方">
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8.6 8.6 0 1 0 10 10ZM17 3v5m-2.5-2.5h5"/></svg>雨夜助眠</button>
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7Q7 4 2 5v13q5-1 10 2 5-3 10-2V5q-5-1-10 2v13"/></svg>专心看书</button>
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h14v3a7 7 0 0 1-14 0Zm14 0h2a3 3 0 0 1-3 6M7 3c-3 2 2 3 0 5m5-5c-2 2 2 3 0 5"/></svg>放空发呆</button>
+      </div>
+      <div class="tracks">
+        <label style="--tone:#578698">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 2 7M9 13l-2 5m7-4-3 7m7-4-1 2"/></svg>檐下细雨
+          <span aria-hidden="true"></span><input type="range" min="0" max="100">
+        </label>
+        <label style="--tone:#837b9b">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15a4 4 0 0 1 0-8 6 6 0 0 1 11 0 4 4 0 0 1 1 8m-5-5-4 6h5l-3 5"/></svg>远处闷雷
+          <span aria-hidden="true"></span><input type="range" min="0" max="100">
+        </label>
+        <label style="--tone:#c67c53">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c3 7-6 7-5 13a7 7 0 0 0 14-1q0-4-2-6c0 2-1 3-2 3q1-6-5-9Zm2 11c-8 9 8 9 0 0Z"/></svg>温暖炉火
+          <span aria-hidden="true"></span><input type="range" min="0" max="100">
+        </label>
+        <label style="--tone:#be9054">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2a7 7 0 0 0-7 7v1h14v-1a7 7 0 0 0-7-7M9 8l1-1m2 5v4m0 0 5 5-4 1-3-5Z"/></svg>玻璃风铃
+          <span aria-hidden="true"></span><input type="range" min="0" max="100">
+        </label>
+        <label style="--tone:#498986">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3 2 6 2 10-3q3-4 6 0M2 17c5 4 7-3 11 0q4 3 9 0M5 8q4-1 5-4"/></svg>湖畔轻浪
+          <span aria-hidden="true"></span><input type="range" min="0" max="100">
+        </label>
+        <label style="--tone:#739460">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16Q2 7 20 3q-1 18-14 13Zm-3 5Q7 14 14 9"/></svg>林间微风
+          <span aria-hidden="true"></span><input type="range" min="0" max="100">
+        </label>
+      </div>
+      <div class="timer" role="group" aria-label="定时渐弱关闭">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><time id="countdown" role="timer">定时渐弱</time></span>
+        <button data-minutes="0">不限</button><button data-minutes="15">15 分</button>
+        <button data-minutes="30">30 分</button><button data-minutes="45">45 分</button>
+      </div>
+    </section>
+    <div class="journal">
+      <button id="load">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z"/></svg>载入我的配方
+      </button>
+      <button id="save" class="primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H5a2 2 0 0 1 0-4h14M5 3a2 2 0 0 0-2 2v14m8-12v6m-3-3h6"/></svg>存入心情手帐
+      </button>
+    </div>
+    <p class="note">只在本机保留最近一份配方，窗上的画会随雾散去。</p>
+  </main>
+  <script src="../../shared/core.js"></script>
+  <script src="../../shared/journal.js"></script>
+  <script src="window.js"></script>
+  <script src="sound.js"></script>
+</body>
+</html>

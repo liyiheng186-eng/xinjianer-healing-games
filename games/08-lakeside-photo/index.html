@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="心尖儿">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../shared/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../shared/icons/icon-192.png">
+  <template id="app-manifest"><link rel="manifest" href="../../manifest.json"></template>
+  <title>湖畔照相馆 · 心尖儿</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    body[data-game] {
+      --stage:min(94%,616px,max(430px,113vh - 340px));
+      background:radial-gradient(ellipse at top right,#fae2b88a,transparent 60%),
+        radial-gradient(ellipse at top left,#d5e8e6,transparent 65%),var(--paper);
+    }
+    @supports (height:1svh) { body[data-game] { --stage:min(94%,616px,max(430px,113svh - 340px)); } }
+    body[data-game].evening {
+      background:radial-gradient(ellipse at top right,#f8e8df,transparent 56%),
+        radial-gradient(ellipse at top left,#cedbec,transparent 66%),var(--paper);
+    }
+    .xj-bar,.game-shell { width:var(--stage); }
+    .xj-bar { min-height:64px; }
+    .xj-bar h1 { color:#385648; font-size:clamp(22px,5vw,29px); letter-spacing:.1em; }
+    .xj-bar .back-link { font-size:0; width:44px; height:44px; gap:0; padding:0; margin:0; }
+    .xj-bar .ai-trigger { display:none; }
+    .xj-bar svg,.game-shell svg {
+      width:21px; height:21px; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round;
+      fill:none; stroke-linecap:round;
+    }
+    .game-shell { text-align:center; -webkit-user-select:none; user-select:none; }
+    .game-shell button { font-size:14px; }
+    #stories,.zoom,.controls,.titles { display:flex; align-items:center; justify-content:center; }
+    #stories { gap:4px; margin:0 auto 10px; }
+    #stories button {
+      display:flex; align-items:center; justify-content:center; gap:7px; flex:1;
+      border:0; border-radius:24px; min-height:44px; font-size:clamp(13px,3.7vw,15px);
+      color:#6c6258; background:transparent; padding-inline:1px;
+    }
+    #stories button[aria-pressed=true] { background:#fffdf8; box-shadow:var(--shadow); color:#375748; font-weight:600; }
+    #stories i { width:19px; height:19px; border-radius:50%; background:linear-gradient(#f5ba89,#ffedbf 57%,#9fcec6 58%,#6aa59e); }
+    #stories button+button i { background:radial-gradient(circle at 64% 32%,#ffe8a6 14%,transparent 16%),linear-gradient(#384578,#a7a0ce 60%,#547699 61%,#3c5c81); }
+    #camera { background:#fffdf9; border-radius:26px; padding:6px; box-shadow:var(--shadow); }
+    .screen { position:relative; overflow:hidden; border-radius:21px; background:#faeacb; }
+    #lake { display:block; width:100%; cursor:grab; touch-action:none; -webkit-touch-callout:none; }
+    #lake:active { cursor:grabbing; }
+    #lake:focus-visible { outline-offset:-5px; }
+    .screen::after { pointer-events:none; content:""; position:absolute; inset:0; background:#fff9ef; opacity:0; }
+    .screen.flash::after { animation:snap .38s ease-out; }
+    @keyframes snap { from { opacity:.75; } to { opacity:0; } }
+    .zoom { color:var(--green); max-width:380px; margin:3px auto; gap:4px; padding-inline:6px; }
+    .icon-btn { width:44px; height:44px; flex:none; }
+    #zoom { min-width:0; width:100%; height:38px; margin:0; accent-color:var(--green); touch-action:pan-y; }
+    #power { font:500 13px var(--sans); font-variant-numeric:tabular-nums; width:42px; }
+    .controls { padding:0 8px 7px; gap:8px; }
+    #film,#undo { flex:1; }
+    #film { display:flex; justify-content:center; gap:3px; }
+    #film span {
+      display:grid; place-items:center; width:30%; max-width:48px; aspect-ratio:1.15;
+      border:1px dashed #bdb5a5; border-radius:6px; color:#857564; font:14px var(--serif);
+      background:#f8f3ea; overflow:hidden;
+    }
+    #film span.current { background:#e3eee4; border:1px solid var(--sage); color:#365e50; font-weight:700; }
+    #film span.exposed { border:1px solid #f3efe7; }
+    #film canvas { width:100%; height:100%; object-fit:cover; }
+    #shutter {
+      display:grid; place-items:center; width:68px; height:68px; border-radius:50%; background:#537e6b;
+      color:#fffdf9; border:4px solid #fffdf9; box-shadow:0 0 0 2px #84a08c,0 5px 14px #48725b30; transition:transform .15s;
+    }
+    #shutter svg { width:29px; height:29px; }
+    #shutter:active { transform:scale(.9); }
+    #undo { display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; color:var(--green); border:0; background:none; padding:0; }
+    #undo:disabled { opacity:.5; }
+    #tip { color:#71675f; margin:12px auto 0; font-size:13px; }
+    #print { width:auto; display:block; margin:auto; max-height:48vh; max-height:48svh; box-shadow:0 8px 26px #52402526; border-radius:4px; }
+    .titles { flex-wrap:wrap; margin-top:15px; gap:5px; }
+    .titles .chip { font-size:13px; padding:8px 13px; min-height:42px; }
+    .actions { margin:10px auto 0; gap:8px; }
+    .actions .btn { padding:9px 18px; min-height:44px; }
+    #result .ghost { font-size:13px; margin-top:5px; min-height:44px; padding:6px 11px; }
+    .xj-foot { padding:22px 8px 18px; }
+    @media (max-width:360px), (max-height:630px) {
+      .xj-bar { min-height:52px; }
+      #stories { margin-bottom:6px; }
+      #stories button { gap:4px; }
+      .controls { padding-inline:4px; }
+      .titles .chip { font-size:12px; padding-inline:8px; }
+      #tip { font-size:12px; }
+      #print { max-height:43vh; max-height:43svh; }
+    }
+  </style>
+</head>
+<body data-game="08">
+  <main class="game-shell">
+    <h1>湖畔照相馆</h1>
+    <button class="icon-btn" type="button" id="pause" aria-label="暂停画面">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>
+    </button>
+    <div id="stories" role="group" aria-label="选择故事">
+      <button type="button" aria-pressed="true"><i></i>被风吹走的草帽</button>
+      <button type="button" aria-pressed="false"><i></i>最后一盏暖灯</button>
+    </div>
+    <section id="finder" aria-label="取景">
+      <div id="camera">
+        <div class="screen">
+          <canvas id="lake" width="960" height="800" tabindex="0" aria-describedby="tip"
+            aria-label="湖畔取景器，拖动或按方向键移动，按加减键缩放，空格拍摄">湖畔取景器</canvas>
+        </div>
+        <div class="zoom">
+          <button type="button" class="icon-btn" id="out" aria-label="缩小">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+          <input type="range" id="zoom" min="100" max="240" value="100" step="1" aria-label="变焦">
+          <button type="button" class="icon-btn" id="in" aria-label="放大">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+          </button>
+          <output id="power" for="zoom">1.0×</output>
+        </div>
+        <div class="controls">
+          <div id="film" aria-hidden="true"><span></span><span></span><span></span></div>
+          <button id="shutter" type="button" aria-label="拍照">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.8H7l1.7-2.9h6.6L17 6.8h3.5c1 0 1.5.8 1.5 1.8v10c0 1-.6 1.7-1.5 1.7h-17A1.6 1.6 0 0 1 2 18.6v-10c0-1 .5-1.8 1.5-1.8Z"/><circle cx="12" cy="13" r="4.4"/></svg>
+          </button>
+          <button id="undo" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M3 10h10c5 0 8 3 8 8"/></svg>重拍上格
+          </button>
+        </div>
+      </div>
+      <p id="tip">拖动取景，滑动变焦。跟着草帽，或留在她身边。</p>
+    </section>
+    <section id="result" aria-label="三格明信片" hidden>
+      <canvas id="print" role="img" aria-label="我的三格湖畔明信片"></canvas>
+      <div class="titles" role="group" aria-label="为明信片选一句标题">
+        <button type="button" class="chip"></button>
+        <button type="button" class="chip"></button>
+        <button type="button" class="chip"></button>
+      </div>
+      <div class="actions">
+        <button type="button" id="save" class="btn secondary">存入心情手帐</button>
+        <button type="button" id="export" class="btn primary">导出 PNG</button>
+      </div>
+      <button type="button" id="redo" class="btn ghost">重拍末格</button>
+      <button type="button" id="again" class="btn ghost">再拍一卷</button>
+    </section>
+    <p id="status" role="status" class="sr-only"></p>
+  </main>
+  <script src="../../shared/core.js"></script>
+  <script src="../../shared/journal.js"></script>
+  <script src="scene.js"></script>
+  <script src="camera.js"></script>
+</body>
+</html>

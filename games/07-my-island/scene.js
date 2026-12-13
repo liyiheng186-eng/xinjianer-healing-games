@@ -9,6 +9,18 @@ window.IslandScene = (() => {
     ['#7f9eaf','#dce3dd','#8cbbb9','#537f8c','#b4d5cb','#e4d8bf','#b8a690','#577785','#dce9e4'],
     ['#172747','#645c86','#47567f','#102f51','#539593','#b7ac9f','#837684','#243254','#fff1be']
   ];
+  const maxItems=80, maxStrokes=200, maxLength=3000;
+  // 只接受本页产生的有限坐标和颜色。快照分日存放，平时画沙只写一份草稿。
+  function valid(s) {
+    const between=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+    return s && Number.isInteger(s.weather) && !!moods[s.weather] && (s.sky===null||typeof s.sky==='string' && /^#[\da-f]{6}$/i.test(s.sky)) &&
+      Array.isArray(s.items) && s.items.length<=maxItems && s.items.every(i=>
+        i && Number.isInteger(i.id) && !!IslandArt.names[i.id] && between(i.x,0,W) && between(i.y,0,H) &&
+        between(i.size,46,208) && between(i.angle,0,360)) &&
+      Array.isArray(s.strokes) && s.strokes.length<=maxStrokes && s.strokes.every(t=>
+        t && typeof t.road==='boolean' && Array.isArray(t.points) && t.points.length>=2 &&
+        t.points.length<=maxLength && !(t.points.length%2) && t.points.every(n=>between(n,-W,W*2)));
+  }
   const shore = new Path2D('M52 279 C78 225 137 214 180 176 C228 132 271 135 329 153 C396 174 426 135 494 177 C544 209 531 238 575 287 C637 353 588 425 544 451 C509 471 488 526 424 539 C364 552 330 528 266 541 C192 557 121 519 105 474 C84 417 44 425 34 362 C29 329 35 309 52 279 Z');
   function random(seed) {
     return () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0) / 4294967296);
@@ -252,14 +264,17 @@ window.IslandScene = (() => {
   }
   const hit=buffer(1,1).getContext('2d');
   const inside=(x,y)=>hit.isPointInPath(shore,x,y);
-  const base=buffer(), sand=buffer();
-  const bg=base.getContext('2d'), marks=sand.getContext('2d');
-  bg.scale(2,2); marks.scale(2,2);
-  let key;
+  let base, sand, bg, marks, key;
   function settle(stroke,night) {
     groove(marks,stroke,night);
   }
   function prepare(scene) {
+    // 首页只有翻到快照时才需要这两张高清底图。
+    if(!base) {
+      base=buffer(); sand=buffer();
+      bg=base.getContext('2d'); marks=sand.getContext('2d');
+      bg.scale(2,2); marks.scale(2,2);
+    }
     const next=scene.weather+':'+scene.sky;
     if(next!==key) { landscape(bg,scene); key=next; }
     marks.clearRect(0,0,W,H);
@@ -278,5 +293,5 @@ window.IslandScene = (() => {
     air(c,scene.weather,time);
     c.restore();
   }
-  return {W,H,inside,prepare,settle,paint};
+  return {W,H,valid,maxItems,maxStrokes,maxLength,inside,prepare,settle,paint};
 })();

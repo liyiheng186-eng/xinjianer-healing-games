@@ -44,7 +44,8 @@
     .ink-tools button { padding-inline:10px; }
     .ink-tools #gold { color:#845c22; border:1px solid #ead6ab; }
     .ink-tools #gold[aria-pressed=true] { background:#fcecc9; border-color:#c9a260; }
-    #single,#ink-next { width:100%; }
+    #ink-next { width:100%; }
+    #ink-book::before { content:""; width:12px; height:12px; border-radius:55% 42% 54% 45%; background:var(--sample); }
     .reflection { margin-top:20px; padding:20px 0 0; border:0; border-top:1px solid var(--line); min-width:0; margin-inline:0; }
     .reflection h2 { font-size:20px; color:#39594a; }
     .reflection p { font-size:13px; }
@@ -158,7 +159,10 @@
             撤销
           </button>
         </div>
-        <button type="button" class="btn primary" id="single">存这一幅明信片 PNG</button>
+        <div class="ink-actions">
+          <button type="button" class="btn primary" id="single">存明信片 PNG</button>
+          <button type="button" class="btn secondary" id="ink-book">墨色存手帐</button>
+        </div>
         <fieldset class="reflection" id="reflection">
           <h2>四幅心象之旅</h2>
           <p class="muted">也可以不写不选，画满四幅，收一张潜意识明信片。</p>
@@ -167,7 +171,7 @@
           <span class="ink-label" id="feeling-label">它让你有什么感觉？</span>
           <div id="feelings" role="group" aria-labelledby="feeling-label"></div>
           <button type="submit" class="btn secondary" id="ink-next">继续心象之旅</button>
-          <p class="muted ink-note">本机只记下每日墨色，原话和画面留在本页。AI 深度模式只接收意象类别和感受标签。</p>
+          <p class="muted ink-note">本机只记下每日墨色。点「墨色存手帐」收藏用过的颜色，原话和画面留在本页。AI 深度模式只接收意象类别和感受标签。</p>
         </fieldset>
       </div>
     </form>
@@ -189,6 +193,7 @@
     </section>
   </main>
   <script src="../../shared/core.js"></script>
+  <script src="../../shared/journal.js"></script>
   <script>
     (() => {
       'use strict';
@@ -481,10 +486,24 @@
         return choice;
       });
 
-      // 以各色墨滴的椭圆面积之和估计主色。每天只记最后一幅的主色。
+      // 日常借色只记主色。主动收藏时按面积从大到小留下这幅画的墨色。
+      const inkBook = byId('ink-book');
+      let pigments;
+      inkBook.onclick = () => {
+        if (phase!=='outline' || !pigments) return;
+        if (!XJJournal.saveInk(pigments)) return showToast('本机空间不足或存储受限，仍可导出明信片。');
+        inkBook.disabled = true;
+        inkBook.textContent = '已存手帐';
+        showToast('已将墨色收进首页手帐');
+      };
       function rememberColor() {
         const areas = inks.map(ink => drops.reduce((a,d) => a + (d.ink === ink ? d.rx*d.ry : 0),0));
         subject = inks[areas.indexOf(Math.max(...areas))];
+        pigments = inks.map((ink,i)=>({color:ink.color,area:areas[i]})).filter(p=>p.area)
+          .sort((a,b)=>b.area-a.area).map(p=>p.color);
+        inkBook.style.setProperty('--sample',subject.color);
+        inkBook.textContent = '墨色存手帐';
+        inkBook.disabled = false;
         const today = new Date();
         const day = [today.getFullYear(),today.getMonth()+1,today.getDate()].join('-');
         const key = 'xje.ink.days.v1';

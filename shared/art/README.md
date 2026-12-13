@@ -1,6 +1,6 @@
 # 心尖儿插画素材
 
-以下八张插画使用内置 imagegen 生成，已在本目录保存离线版本。首页通过相对路径引用图片，导出分享卡独立使用 Canvas 绘制。更换插画时保留相应文件名和长宽比即可。
+以下十张插画使用内置 imagegen 生成，已在本目录保存离线版本。首页通过相对路径引用图片，导出分享卡独立使用 Canvas 绘制。更换插画时保留相应文件名和长宽比即可。
 
 ## 湖畔头图 · `lake.jpg`
 
@@ -33,3 +33,11 @@ Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illust
 ## 我的心屿 · `07.png`
 
 Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 78% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: a tiny peaceful sandy island surrounded by a few soft rings of sparkling turquoise shallows, seen from slightly above. A cozy cottage with a warm terracotta roof and honey-lit windows under one soft sage windblown pine, a dainty little white lighthouse with a coral top, a few curved zen rake lines around a stone on the sand. A small white paper boat floats close to shore. A very simple isolated vignette on ivory paper, no horizon or full background.
+
+## 湖畔照相馆 · `08.png`
+
+Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 78% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: an endearing vintage film camera in soft sage green and cream with a round reflective lake blue lens and a brown leather strap, at three quarter angle on the lakeshore, alongside a sunlit golden straw sunhat with a flowing peach ribbon leaning on the camera to the right. A tiny white daisy and a few delicate strokes of pale turquoise rippling water beneath them. A very simple isolated vignette on ivory paper, no writing on camera, no horizon or full background.
+
+## 心尖儿雨声馆 · `09.png`
+
+Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 78% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: a cozy miniature rounded arch wooden window with blue-grey rainy evening glass dotted with shining droplets and a few golden blurry lights behind it. A small honey yellow lantern glowing on the sill to the left and a tiny trailing sage ivy on the right, one little heart traced with a fingertip in the mist on the pane. A very simple isolated vignette on ivory paper, no wall or full background.
