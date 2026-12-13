@@ -1,8 +1,8 @@
 // 每条记录对应一个独立的游戏页面。路径以项目首页为基准。
 const GAMES_REGISTRY = [
-  { title:'墨迹心象', subtitle:'今日潜意识明信片', tag:'自我探索', minutes:3,
+  { title:'墨迹心象', subtitle:'滴一滴墨，对折看心象', tag:'自我探索', minutes:3,
     path:'games/01-inkblot/index.html', art:'shared/art/01.png', color:'#716591', wash:'#efebf6' },
-  { title:'情绪调色盘', subtitle:'调一杯此刻的心情', tag:'情绪觉察', minutes:2,
+  { title:'情绪调色盘', subtitle:'搅一搅此刻与期待', tag:'情绪觉察', minutes:2,
     path:'games/02-mood-palette/index.html', art:'shared/art/02.png', color:'#48786f', wash:'#e4f2ee' },
   { title:'烦恼碎纸机', subtitle:'撕掉烦恼，或收封回信', tag:'压力释放', minutes:3,
     path:'games/03-worry-shredder/index.html', art:'shared/art/03.png', color:'#aa6045', wash:'#fcebe1' },
@@ -11,7 +11,9 @@ const GAMES_REGISTRY = [
   { title:'停止内耗', subtitle:'解开毛线，给念头松绑', tag:'思维松绑', minutes:2,
     path:'games/05-mind-untangle/index.html', art:'shared/art/05.png', color:'#4a7359', wash:'#e8f0e2' },
   { title:'听见涟漪', subtitle:'在荷叶间弹一曲湖水', tag:'自然音乐', minutes:null,
-    path:'games/06-ripple-pond/index.html', art:'shared/art/06.png', color:'#386f75', wash:'#def1f0' }
+    path:'games/06-ripple-pond/index.html', art:'shared/art/06.png', color:'#386f75', wash:'#def1f0' },
+  { title:'我的心屿', subtitle:'画一道沙纹，安放小屋', tag:'私人沙盘', minutes:null,
+    path:'games/07-my-island/index.html', art:'shared/art/07.png', color:'#86603b', wash:'#f9edd7' }
 ];
 
 (() => {

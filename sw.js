@@ -1,7 +1,7 @@
 'use strict';
 
 // 每次发布清单内的内容变更都要递增版本。同域下的不同项目目录各用自己的缓存。
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'xinjianer:' + encodeURIComponent(SCOPE) + ':';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -14,6 +14,10 @@ const REQUIRED = [
   'games/04-boundary-theater/index.html',
   'games/05-mind-untangle/index.html',
   'games/06-ripple-pond/index.html',
+  'games/07-my-island/index.html',
+  'games/07-my-island/objects.js',
+  'games/07-my-island/scene.js',
+  'games/07-my-island/island.js',
   'manifest.json',
   'shared/theme.css',
   'shared/core.js',
@@ -24,6 +28,7 @@ const REQUIRED = [
   'shared/art/04.png',
   'shared/art/05.png',
   'shared/art/06.png',
+  'shared/art/07.png',
   'shared/icons/icon-192.png',
   'shared/icons/icon-512.png',
   'shared/icons/apple-touch-icon.png'

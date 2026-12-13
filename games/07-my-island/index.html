@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="心尖儿">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../shared/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../shared/icons/icon-192.png">
+  <template id="app-manifest"><link rel="manifest" href="../../manifest.json"></template>
+  <title>我的心屿 · 心尖儿</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    body[data-game] {
+      --island-width:min(96%, 608px, max(462px, calc(106vh - 306px)));
+      background:radial-gradient(ellipse at top right,#fce8c691,transparent 58%),
+        radial-gradient(ellipse at top left,#d3ebe8bf,transparent 65%),var(--paper);
+    }
+    @supports (height:1svh) {
+      body[data-game] { --island-width:min(96%, 608px, max(462px, calc(106svh - 306px))); }
+    }
+    .xj-bar,.game-shell { width:var(--island-width); }
+    .xj-bar { position:relative; min-height:66px; gap:0; padding:6px 4px; }
+    .xj-bar h1 { position:absolute; left:50%; transform:translateX(-50%); font-size:clamp(23px,5vw,29px); color:#36564b; letter-spacing:.12em; white-space:nowrap; }
+    .xj-bar .back-link { width:42px; height:42px; padding:0; font-size:0; gap:0; margin:0 auto 0 0; }
+    .xj-bar .ai-trigger,#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off { display:none; }
+    .xj-bar .icon-btn { width:42px; height:42px; }
+    .xj-bar svg,.game-shell svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.65; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+    .game-shell { padding:0 6px; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    .game-shell button {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; color:#446356;
+      border-radius:18px; padding:0 9px; font-size:14px; min-height:42px; line-height:1.4;
+      background:transparent; transition:background .2s, color .2s;
+    }
+    .game-shell button:disabled { opacity:.42; }
+    .game-shell button:active { background:#e4ecdf; }
+    #weather { display:flex; align-items:center; justify-content:space-around; margin:0 auto 8px; }
+    #weather button { flex:1; padding:0 3px; color:#6d655e; font-size:13px; white-space:nowrap; }
+    #weather button[aria-pressed=true] { background:#fffdf7; color:#36594c; font-weight:600; box-shadow:var(--shadow); }
+    #weather i {
+      display:block; width:24px; height:24px; border-radius:50%; box-shadow:inset 0 0 0 1px #6558471a;
+      background:radial-gradient(circle at 56% 28%,#fffbd9 14%,transparent 16%), linear-gradient(#f6ce8b,#fff0cb 52%,#92c8bc 53%,#66b2ae);
+    }
+    #weather button:nth-child(2) i { background:radial-gradient(circle at 60% 42%,#fffad4 16%,transparent 18%),linear-gradient(#c599b4,#ffb875 56%,#e39380 57%,#94738a); }
+    #weather button:nth-child(3) i { background:repeating-linear-gradient(108deg,transparent 0 4px,#ffffff78 4px 5px),linear-gradient(#8daab4,#c8dad4 56%,#639496 59%); }
+    #weather button:nth-child(4) i { background:radial-gradient(circle at 65% 32%,#fff2c1 14%,transparent 16%),linear-gradient(#27355b,#8279ac 56%,#2f5466 59%); }
+    .studio { background:#fffdf8; box-shadow:var(--shadow); border-radius:26px; padding:5px; }
+    #island { width:100%; aspect-ratio:16/15; display:block; border-radius:22px; touch-action:none; cursor:crosshair; }
+    .placing #island { cursor:grab; }
+    .placing #island:active { cursor:grabbing; }
+    .row { display:flex; align-items:center; justify-content:center; }
+    .tools { justify-content:space-between; padding:7px 6px 0; }
+    #modes { padding:3px; background:#eff2eb; border-radius:24px; }
+    #modes button { min-height:38px; padding:0 15px; }
+    #modes button[aria-pressed=true],.game-shell .primary { background:var(--green); color:white; }
+    #tune button,#sandTools button { min-width:43px; padding:0 8px; }
+    #tune #remove { color:#a1523e; }
+    #sandTools button[aria-pressed=true] { background:#f8e9d2; color:#855a32; }
+    #instruction { color:#716a60; font-size:13px; text-align:center; padding:6px 0; }
+    #box { position:relative; }
+    #tray {
+      display:flex; overflow-x:auto; gap:5px; padding:4px 5px; overscroll-behavior-inline:contain;
+      scrollbar-width:thin; scrollbar-color:#d5dcd3 transparent; touch-action:pan-x;
+    }
+    #tray button {
+      padding:0 0 5px; flex:0 0 70px; flex-direction:column; gap:0; font-size:12px;
+      background:linear-gradient(#fffdf8,#f8f4e9); border-radius:15px; touch-action:pan-x;
+    }
+    #tray canvas { width:58px; height:58px; pointer-events:none; }
+    #box>button { flex:none; width:26px; padding:0; }
+    #tray button:focus-visible { outline-offset:-3px; }
+    .extras { justify-content:space-between; padding:0 6px; border-top:1px solid #f0e9db; }
+    #borrow i { width:16px; height:16px; background:var(--sample,linear-gradient(120deg,#98bcb5,#f3b496,#c8abcd)); border-radius:50%; }
+    #borrow[aria-pressed=true] i { outline:1px solid #7a9a8b; outline-offset:2px; }
+    #idea { color:#906133; }
+    #prompt { font:600 16px/1.65 var(--serif); color:#856143; text-align:center; background:#fdf2df; padding:12px 8px; border-radius:16px; }
+    .actions { gap:8px; margin:12px 0 0; }
+    .actions button { min-height:46px; border-radius:30px; padding-inline:16px; }
+    .actions .secondary { background:#fffefa; border:1px solid #dbe2d8; }
+    .game-shell .actions .primary:active { background:#365746; }
+    #status { font-size:12px; color:#746d64; text-align:center; margin:10px 0 0; }
+    #dates { display:flex; gap:6px; overflow-x:auto; padding:5px; scrollbar-width:thin; }
+    #dates button { flex:none; font-size:13px; }
+    #dates button[aria-current=true] { color:var(--green); background:#e7efe6; font-weight:600; }
+    #archive p { font-size:14px; text-align:center; margin:12px 0 4px; }
+    #archive h2 { font-size:19px; color:var(--green); text-align:center; }
+    #archive .row { justify-content:space-evenly; margin:9px auto; }
+    #guide p+p { margin-top:10px; }
+    #guide a { text-decoration:underline; color:var(--green); }
+    #ghost { position:fixed; width:72px; height:72px; opacity:.92; z-index:3; pointer-events:none; transform:translate(-50%,-75%); }
+    .xj-foot { padding-top:18px; }
+    @media(hover:hover) {
+      .game-shell button:not(:disabled):not(.primary):not([aria-pressed=true]):hover { background-color:#e9efe6; }
+      #tray button:hover { box-shadow:inset 0 0 0 1px #acbb9b; }
+    }
+    @media(max-width:510px) {
+      .game-shell { padding:0; }
+      .xj-bar { min-height:58px; }
+      .game-shell button { padding:0 6px; font-size:13px; gap:4px; }
+      #weather button { font-size:12px; }
+      #weather i { width:20px; height:20px; }
+      #modes button { padding:0 10px; }
+      #sandTools button,#tune button { padding:0 6px; min-width:37px; }
+      #tray button { flex-basis:62px; }
+      #tray canvas { width:53px; height:53px; }
+      .tools { padding-inline:2px; }
+      .actions { gap:5px; }
+      .actions button { padding-inline:12px; }
+      .extras { padding-inline:4px; }
+    }
+    @media(max-width:370px) {
+      #weather button { gap:3px; padding-inline:0; min-height:38px; }
+      #weather i { width:16px; height:16px; }
+      #modes svg,.actions svg { display:none; }
+      #modes button { padding:0 9px; }
+      #instruction { font-size:12px; }
+      .actions button { padding-inline:11px; }
+      .xj-bar { min-height:52px; }
+      #weather { margin-bottom:5px; }
+      .xj-bar .icon-btn { width:37px; }
+    }
+  </style>
+</head>
+<body data-game="07">
+  <main class="game-shell">
+    <div id="head">
+      <h1>我的心屿</h1>
+      <button class="icon-btn" id="guideBtn" aria-haspopup="dialog" aria-label="玩法与隐私" title="玩法与隐私"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.2Q12 12 12 14m0 3v.1"/></svg></button>
+      <button class="icon-btn" id="mute" aria-label="静音" title="静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
+    </div>
+    <div class="row" id="weather" role="group" aria-label="天气与光线">
+      <button><i></i>清晨暖阳</button><button><i></i>落日余晖</button>
+      <button><i></i>静谧微雨</button><button><i></i>星空月夜</button>
+    </div>
+    <div class="studio">
+      <canvas id="island" width="1280" height="1200" aria-label="心屿沙盘。单指画沙，或切换到摆放后拖动物件。" tabindex="0"></canvas>
+      <div id="edit">
+        <div class="row tools">
+          <div id="modes" class="row" role="group" aria-label="操作模式">
+            <button id="draw" aria-pressed="true" aria-label="指尖画沙"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q5-6 10-2t10-2M2 14q5-6 10-2t10-2M2 20q5-6 10-2t10-2"/></svg>画沙</button>
+            <button id="place" aria-pressed="false" aria-label="物件摆放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 12 3l10 9M5 10v10h14V10M10 20v-6h4v6"/></svg>摆放</button>
+          </div>
+          <div id="sandTools" class="row">
+            <button id="rake" aria-pressed="true">沙耙</button>
+            <button id="road" aria-pressed="false">小路</button>
+            <button id="undo" aria-label="撤回画沙" title="撤回"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h10q8 0 8 8"/></svg></button>
+            <button id="smooth">抚平</button>
+          </div>
+          <div id="tune" class="row" hidden>
+            <button id="smaller" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button id="larger" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+            <button id="rotate" aria-label="旋转" title="旋转"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1 6"/></svg></button>
+            <button id="remove" aria-label="删除所选物件" title="删除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+          </div>
+        </div>
+        <p id="instruction" aria-live="polite">用手指在沙上慢慢划，留下一圈一圈的纹路</p>
+        <div id="box" class="row" hidden>
+          <button id="left" aria-label="往左翻"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div id="tray" role="group" aria-label="物件盒"></div>
+          <button id="right" aria-label="往右翻"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="extras row">
+          <button id="borrow" aria-pressed="false"><i></i><span>借用今日心情色做天空</span></button>
+          <button id="idea" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17C9 13 5 14 5 9a7 7 0 0 1 14 0c0 5-4 4-4 8Zm1 4h4"/></svg><span>找点灵感</span></button>
+        </div>
+        <p id="prompt" hidden></p>
+      </div>
+      <section id="archive" hidden>
+        <div class="row">
+          <button id="prev" aria-label="上一张">‹ 上一张</button>
+          <h2 id="dateTitle" aria-live="polite"></h2>
+          <button id="next" aria-label="下一张">下一张 ›</button>
+        </div>
+        <div id="dates" aria-label="岛屿时间轴"></div>
+        <p class="muted">左右划动回看，今天的小岛会留在原处</p>
+      </section>
+    </div>
+    <div class="actions">
+      <button id="timeline" class="secondary">时间轴</button>
+      <button id="snap" class="secondary">保存快照</button>
+      <button id="post" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>存明信片</button>
+    </div>
+    <p id="status" role="status">小岛会自动留在这个浏览器里，只有你主动保存才会生成快照。</p>
+  </main>
+  <canvas id="ghost" width="180" height="180" hidden></canvas>
+  <dialog class="xj-modal" id="guide" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">给自己留一座岛</h2>
+    <p>用沙耙画细纹，换小路铺出一条小径。抚平只清除沙纹，点撤回可以恢复。</p>
+    <p>切到摆放，左右划动物件盒。点一下物件，或把它从盒子里向上拖到岛上。再点选它，就可以移动、缩放、旋转或删除。选中后也能用方向键微调。</p>
+    <p>在<a href="../02-mood-palette/index.html">情绪调色盘</a>调好今天的心情，再回来借颜色。只有同一浏览器、同一站点的当天记录可用。</p>
+    <p>沙纹、物件和天空自动保存在此浏览器。日期快照只在你点保存时记录，不上传，也不调用 AI。清除站点数据会一并清除岛屿，喜欢的日子可以存成明信片。</p>
+    <form method="dialog" class="actions"><button class="btn primary">回到小岛</button></form>
+  </dialog>
+  <dialog class="xj-modal" id="replace" aria-labelledby="replaceTitle">
+    <h2 id="replaceTitle">更新今天的快照？</h2>
+    <p>今天已有一张快照。更新后，今天的旧画面会被替换，其他日期不受影响。</p>
+    <form method="dialog" class="actions"><button class="btn secondary" value="cancel">留着原来的</button><button class="btn primary" value="ok">更新快照</button></form>
+  </dialog>
+  <script src="../../shared/core.js"></script>
+  <script src="objects.js"></script>
+  <script src="scene.js"></script>
+  <script src="island.js"></script>
+</body>
+</html>

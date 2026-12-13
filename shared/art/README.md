@@ -1,6 +1,6 @@
 # 心尖儿插画素材
 
-以下七张插画使用内置 imagegen 生成，已在本目录保存离线版本。首页通过相对路径引用图片，导出分享卡独立使用 Canvas 绘制。更换插画时保留相应文件名和长宽比即可。
+以下八张插画使用内置 imagegen 生成，已在本目录保存离线版本。首页通过相对路径引用图片，导出分享卡独立使用 Canvas 绘制。更换插画时保留相应文件名和长宽比即可。
 
 ## 湖畔头图 · `lake.jpg`
 
@@ -29,3 +29,7 @@ Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illust
 ## 听见涟漪 · `06.png`
 
 Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 78% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: a luminous tender blush pink water lily with a tiny golden heart on a large round sage green lily pad to the left, one large sparkling translucent aqua water droplet suspended midair to the right just above three lovely concentric pale turquoise ripples on the surface of a pond, one small floating pink petal, a few tiny glinting splashes. A very simple isolated vignette on ivory paper, no horizon or full background.
+
+## 我的心屿 · `07.png`
+
+Use case: illustration-story. One delicate horizontal 3:2 watercolor spot illustration, a small artisanal Japanese stationery painting for an art therapy journal. One single, charming, instantly recognizable central subject occupying 78% of width, the whole subject visible with breathing space around all sides. On smooth pale ivory plain paper, softly fading to near-white at all edges. Watercolor color blooms, wet-on-wet translucent overlapping details, dreamy vivid but gently muted pigments, fine pencil details for definition. Tiny glints and a few flecks of gold paint around the subject. Evocative, contemporary, lovingly hand-painted. No lettering anywhere, no text, no words, no logo, no frame or UI. Subject: a tiny peaceful sandy island surrounded by a few soft rings of sparkling turquoise shallows, seen from slightly above. A cozy cottage with a warm terracotta roof and honey-lit windows under one soft sage windblown pine, a dainty little white lighthouse with a coral top, a few curved zen rake lines around a stone on the sand. A small white paper boat floats close to shore. A very simple isolated vignette on ivory paper, no horizon or full background.

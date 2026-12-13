@@ -14,57 +14,45 @@
   <title>墨迹心象：今日潜意识明信片 · 心尖儿</title>
   <link rel="stylesheet" href="../../shared/theme.css">
   <style>
-    #ink-space { max-width: 660px; }
-    #ink-space .panel { padding: clamp(16px,4vw,32px); }
-    .ink-sheet {
-      position: relative;
-      border-radius: 16px;
-      background: radial-gradient(ellipse at center,#fffefa 36%,#f8f5ee 100%);
-      box-shadow: inset 0 0 0 1px #a28a6c14;
-      overflow: hidden;
+    #ink-space { max-width:530px; }
+    #ink-space .game-heading { margin:0 0 18px; }
+    #ink-space .panel { padding:clamp(13px,3vw,24px); }
+    #ink-form { --ink-color:#637cab; }
+    .ink-header,.ink-tools,.ink-actions,#inks { display:flex; align-items:center; gap:8px; }
+    .ink-header { justify-content:space-between; min-height:40px; margin:-6px 0 8px; font-size:13px; color:var(--muted); }
+    .ink-header b { font:600 20px var(--serif); color:var(--green); letter-spacing:.04em; }
+    .ink-header span { display:flex; align-items:baseline; gap:6px; }
+    .ink-header button,.ink-tools button,.well {
+      background:none; border:0; border-radius:20px; color:var(--green);
+      min-height:40px; padding:5px 9px; font-size:14px;
+      display:flex; align-items:center; justify-content:center; gap:6px;
     }
+    #ink-form svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.65; }
     #paint {
-      display: grid;
-      grid-template-columns: minmax(0,1fr);
-      width: 100%;
-      padding: 0;
-      place-items: center;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      color: var(--muted);
+      display:block; width:min(100%,clamp(256px,46vh,420px)); height:auto; aspect-ratio:1;
+      margin:auto; border-radius:6px; cursor:crosshair; touch-action:none;
+      user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+      background:#f6f0e7; box-shadow:0 3px 12px #58432a18, 0 0 0 1px #b4936326;
     }
-    #paint:focus-visible { outline-offset: -4px; }
-    #paint canvas {
-      display: block;
-      width: min(100%,clamp(244px,36vh,350px));
-      height: auto;
-      transition: transform .75s cubic-bezier(.21,.7,.27,1);
-      animation: bloom .7s ease-out;
-    }
-    @keyframes bloom {
-      from { opacity: .28; filter: blur(5px); }
-      to { opacity: 1; filter: blur(0); }
-    }
-    .ink-index, .turn {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: #6c7770;
-    }
-    .ink-index { left: 16px; top: 12px; letter-spacing: .06em; pointer-events: none; }
-    .ink-index b { font: 600 21px var(--serif); color: var(--green); }
-    .turn { right: 14px; bottom: 14px; }
-    #paint:hover .turn { color: var(--green); }
-    .ink-label { display: block; margin: 18px 0 9px; font-size: 15px; font-weight: 600; }
-    #impression { width: 100%; font-size: 16px; }
-    #feelings { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; }
-    #feelings .chip { padding-inline: 0; min-height: 40px; font-size: 14px; }
-    #ink-next { width: 100%; margin-top: 20px; }
-    #ink-error:not(:empty) { font-size: 14px; color: #a15636; margin-top: 14px; }
-    .ink-note { font-size: 12px; text-align: center; margin: 14px 0 0; }
+    #inks { justify-content:space-around; margin:16px 0; gap:4px; }
+    .well { flex:1; padding:5px 2px; color:#655f58; border:1px solid transparent; }
+    .well canvas { width:32px; height:32px; }
+    .well[aria-pressed=true] { border-color:var(--ink-color); color:var(--ink); background:var(--ink-wash); }
+    .ink-actions .btn { flex:1; padding-inline:4px; font-size:15px; letter-spacing:0; gap:6px; }
+    .ink-hint,.ink-note { font-size:13px; text-align:center; color:var(--muted); margin:12px 0 0; text-wrap:balance; }
+    .ink-tools { justify-content:space-around; margin:14px 0; gap:2px; }
+    .ink-tools button { padding-inline:10px; }
+    .ink-tools #gold { color:#845c22; border:1px solid #ead6ab; }
+    .ink-tools #gold[aria-pressed=true] { background:#fcecc9; border-color:#c9a260; }
+    #single,#ink-next { width:100%; }
+    .reflection { margin-top:20px; padding:20px 0 0; border:0; border-top:1px solid var(--line); min-width:0; margin-inline:0; }
+    .reflection h2 { font-size:20px; color:#39594a; }
+    .reflection p { font-size:13px; }
+    .ink-label { display:block; margin:14px 0 8px; font-size:15px; font-weight:500; }
+    #feelings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    #feelings .chip { padding-inline:0; min-height:40px; font-size:14px; }
+    #ink-next { margin-top:18px; }
+    .ink-note { font-size:12px; }
     .ink-postcard {
       max-width: 528px;
       margin: auto;
@@ -95,20 +83,32 @@
       background: var(--tint); font: 600 18px/1.8 var(--serif);
     }
     .ink-signature { justify-content: end; font-family: var(--serif); }
-    @media(max-width: 570px) {
-      #feelings { grid-template-columns: repeat(3,1fr); }
-      #paint { padding: 14px 0; }
-      .turn { right: 10px; bottom: 9px; font-size: 12px; }
-      .ink-index { left: 12px; top: 8px; }
-      .ink-label { margin: 14px 0 7px; }
-      .ink-kicker { font-size: 12px; letter-spacing: .02em; }
+    @media(hover:hover) {
+      .ink-header button:enabled:hover,.well:hover,.ink-tools button:enabled:hover { background:#f5f1e8; }
     }
-    @media(max-height: 820px) {
-      #ink-space #ink-form { padding-block: 16px; }
-      #paint canvas { width: min(100%,clamp(210px,31vh,255px)); }
+    @media(max-width:700px), (max-height:820px) {
+      .xj-bar { min-height:60px; }
+      #ink-space .game-heading { margin-bottom:12px; }
+      #ink-space .game-heading p { margin-top:4px; }
+      #ink-space #ink-form { padding-block:12px; }
     }
-    @media(prefers-reduced-motion:reduce) {
-      #paint canvas { transition: none; animation: none; }
+    @media(max-width:440px) {
+      .well { font-size:13px; gap:2px; }
+      .ink-header button,.ink-tools button { font-size:13px; padding-inline:6px; gap:4px; }
+      .ink-actions .btn { font-size:14px; gap:4px; }
+      #inks,.ink-tools { margin:12px 0; }
+      .ink-kicker { font-size:12px; letter-spacing:.02em; }
+    }
+    @media(max-width:370px) {
+      #ink-space .game-heading p { font-size:13px; letter-spacing:0; }
+      .well { flex-direction:column; font-size:12px; line-height:1.3; gap:0; }
+      .well canvas { width:28px; height:28px; }
+      .ink-header { margin-bottom:4px; }
+      .ink-tools button { padding-inline:4px; }
+      .ink-hint { font-size:12px; }
+    }
+    @media(max-height:620px) {
+      #paint { width:min(100%,clamp(218px,42svh,260px)); }
     }
   </style>
 </head>
@@ -116,28 +116,60 @@
   <main id="ink-space" class="game-shell">
     <header class="game-heading">
       <h1>墨迹心象</h1>
-      <p>看四张墨迹，收一张今日潜意识明信片。</p>
+      <p id="prompt" aria-live="polite">轻点纸面滴墨，按得越久，墨滴越大。</p>
     </header>
 
     <form class="panel" id="ink-form" autocomplete="off">
-      <div class="ink-sheet">
-        <button type="button" id="paint" aria-label="点击墨迹，顺时针旋转九十度">
-          <span class="turn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 4v6h-6M21 10a9 9 0 1 0-.9 6"/>
-            </svg>
-            换个角度
-          </span>
+      <div class="ink-header">
+        <span aria-live="polite" aria-atomic="true"><b id="round">01</b> / 04</span>
+        <button type="button" id="undo-drop" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12a5 5 0 0 1 0 10h-4"/></svg>
+          撤回
         </button>
-        <span class="ink-index" aria-live="polite" aria-atomic="true"><b id="round">01</b> / 04</span>
+        <span id="gold-tip" hidden>用细金线描出你看见的轮廓</span>
       </div>
-      <label class="ink-label" for="impression">第一眼像什么？</label>
-      <input type="text" id="impression" maxlength="60" placeholder="写下一个词或一句话就好" aria-required="true">
-      <span class="ink-label" id="feeling-label">它让你有什么感觉？</span>
-      <div id="feelings" role="group" aria-labelledby="feeling-label"></div>
-      <div id="ink-error" role="alert"></div>
-      <button type="submit" class="btn primary" id="ink-next">下一张墨迹</button>
-      <p class="muted ink-note">原话留在本页。AI 深度模式只接收意象类别和感受标签。</p>
+      <canvas id="paint" width="1184" height="1184" tabindex="0" aria-describedby="prompt" aria-label="空白水彩纸，轻点或长按滴墨，左右滑动对折。空格键随手滴几滴。"></canvas>
+      <div id="drop-tools">
+        <div id="inks" role="group" aria-label="选择墨色"></div>
+        <div class="ink-actions">
+          <button type="button" class="btn secondary" id="scatter">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4Q9 12 2 12q7 0 7 8 0-8 7-8-7 0-7-8ZM18 2v7m-3.5-3.5h7M18 15v6m-3-3h6"/></svg>
+            随手滴几滴
+          </button>
+          <button type="button" class="btn primary" id="fold" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM12 3v3m0 3v2m0 3v2m0 3v2M8 9l-3 3 3 3m8-6 3 3-3 3"/></svg>
+            对折拓印
+          </button>
+        </div>
+        <p class="ink-hint">左右轻扫也能对折，画一幅就能存明信片。</p>
+      </div>
+      <div id="outline-tools" hidden>
+        <div class="ink-tools">
+          <button type="button" id="rotate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0-.9 6"/></svg>
+            旋转
+          </button>
+          <button type="button" id="gold" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5L9 20l-6 1 1-6zM14 5l2-2q1-1 2 0l3 3q1 1 0 2l-2 2M4 15l5 5"/></svg>
+            金线勾勒
+          </button>
+          <button type="button" id="undo-gold" aria-label="撤销金线" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h12a5 5 0 0 1 0 10h-4"/></svg>
+            撤销
+          </button>
+        </div>
+        <button type="button" class="btn primary" id="single">存这一幅明信片 PNG</button>
+        <fieldset class="reflection" id="reflection">
+          <h2>四幅心象之旅</h2>
+          <p class="muted">也可以不写不选，画满四幅，收一张潜意识明信片。</p>
+          <label class="ink-label" for="impression">第一眼像什么？</label>
+          <input type="text" id="impression" maxlength="60" placeholder="一个词或一句话，都可以" autocomplete="off">
+          <span class="ink-label" id="feeling-label">它让你有什么感觉？</span>
+          <div id="feelings" role="group" aria-labelledby="feeling-label"></div>
+          <button type="submit" class="btn secondary" id="ink-next">继续心象之旅</button>
+          <p class="muted ink-note">本机只记下每日墨色，原话和画面留在本页。AI 深度模式只接收意象类别和感受标签。</p>
+        </fieldset>
+      </div>
     </form>
 
     <section id="ink-result" hidden>
@@ -145,14 +177,14 @@
         <div class="ink-kicker">今日潜意识明信片 <time id="ink-date"></time></div>
         <h2 id="keyword" tabindex="-1"></h2>
         <p id="base" class="muted"></p>
-        <canvas id="album" width="1184" height="312" role="img" aria-label="你今天看过的四幅墨迹"></canvas>
+        <canvas id="album" width="1184" height="312" role="img" aria-label="今天亲手印出的四幅墨迹"></canvas>
         <div id="reading"></div>
         <blockquote id="takeaway"></blockquote>
         <div class="ink-signature">心尖儿 · 今日心象</div>
       </article>
       <div class="actions">
         <button type="button" class="btn primary" id="save-ink">保存明信片 PNG</button>
-        <button type="button" class="btn secondary" id="replay">再看四张</button>
+        <button type="button" class="btn secondary" id="replay">再画一幅</button>
       </div>
     </section>
   </main>
@@ -163,117 +195,206 @@
       const byId = id => document.getElementById(id);
       const random = (low, high) => low + Math.random() * (high - low);
       const pick = list => list[Math.floor(Math.random() * list.length)];
-      const palettes = [
-        ['#35467a','#627daf','#9582bc','#da947d'],
-        ['#216160','#5a938c','#8cacc1','#e1b565'],
-        ['#87476c','#b96373','#e69a79','#edc469'],
-        ['#49407b','#8372ae','#6f9fb9','#b6a1c6']
+      const size = byId('paint').width, middle = size / 2;
+      const inks = [
+        {name:'暮蓝', color:'#617AAA', light:'#91A6C7', deep:'#384877'},
+        {name:'雨青', color:'#488C87', light:'#89B6AE', deep:'#305B64'},
+        {name:'胭粉', color:'#BF7786', light:'#ECB299', deep:'#903F68'},
+        {name:'藤紫', color:'#8872AD', light:'#BEA6CC', deep:'#54477D'}
       ];
-
-      // 在颜料轮廓的每条边上插入随机偏移的中点，短边产生细小的洇痕。
-      function fray(points, depth) {
-        while (depth--) {
-          const next = [];
-          points.forEach(([x,y], i) => {
-            const [u,v] = points[(i + 1) % points.length];
-            const d = random(-.38,.38);
-            next.push([x,y], [(x+u)/2 + d*(v-y), (y+v)/2 - d*(u-x)]);
-          });
-          points = next;
-        }
-        return points;
+      function surface(w = size) {
+        const sheet = document.createElement('canvas');
+        sheet.width = sheet.height = w;
+        return sheet;
       }
-
-      function makeInk(colors, shape) {
-        const paper = document.createElement('canvas');
-        paper.width = paper.height = 840;
-        const ctx = paper.getContext('2d');
-        const half = document.createElement('canvas');
-        half.width = 420;
-        half.height = 840;
-        const pen = half.getContext('2d');
-        pen.translate(0,420);
-
-        function wash(x, y, a, b, angle, color, opacity, passes) {
-          const outline = fray(Array.from({length:14}, (_,i) => {
-            const theta = i * Math.PI / 7;
-            const r = random(.55,1.28);
-            return [a * r * Math.cos(theta), b * r * Math.sin(theta)];
-          }), 2);
-          pen.save();
-          pen.translate(x,y);
-          pen.rotate(angle);
-          pen.fillStyle = pen.strokeStyle = color;
-          pen.lineWidth = 1.2;
-          for (let i = 0; i < passes; i++) {
-            pen.save();
-            pen.scale(random(.75,1.12), random(.73,1.16));
-            pen.translate(random(-.11,.11)*a, random(-.11,.11)*b);
-            pen.beginPath();
-            for (const point of fray(outline, 1)) pen.lineTo(...point);
-            pen.closePath();
-            pen.globalAlpha = opacity / passes;
-            pen.fill();
-            if (i === 2) pen.stroke();
-            pen.restore();
-          }
-          pen.restore();
-        }
-
-        // 四种墨迹骨架控制大致走向，每一层的水量、颜色、边缘与飞溅都重新生成。
-        const roots = [
-          [[115,-125,188,99,-.67],[93,92,133,86,.75],[26,-6,128,40,1.48]],
-          [[52,-133,164,64,1.28],[145,5,153,110,-.25],[123,163,108,48,.79]],
-          [[73,-160,119,97,-.65],[72,48,177,110,1.23],[183,-30,110,40,-.93]],
-          [[139,-90,178,73,-1],[116,72,190,112,.16],[24,156,135,53,1.17]]
-        ][shape];
-        for (const [cx,cy,w,h,rotation] of roots) {
-          const x = cx + random(-28,22);
-          const y = cy + random(-30,30);
-          const angle = rotation + random(-.28,.28);
-          wash(x,y,w*1.12,h*1.13,angle,colors[2],.38,13);
-          wash(x,y,w,h,angle,colors[1],.64,13);
-          for (let i = 0; i < 9; i++) {
-            const t = random(-.83,.95) * w;
-            const px = x + t * Math.cos(angle) + random(-.4,.4)*h;
-            const py = y + t * Math.sin(angle) + random(-.4,.4)*h;
-            const size = random(15,80);
-            const pigment = pick([colors[0],colors[0],colors[1],colors[2],colors[3]]);
-            wash(px,py,size,size*random(.12,1),angle+random(-.75,.75),pigment,random(.46,1.34),8);
-            if (i % 3 === 0) {
-              pen.globalCompositeOperation = 'destination-out';
-              wash(px+12,py-8,size*.82,size*.42,angle,'#000',1.86,7);
-              pen.globalCompositeOperation = 'source-over';
-            }
-            for (let j = 0; j < 24; j++) {
-              const spread = j < 11 ? 125 : 52;
-              const sx = px + random(-spread,spread);
-              const sy = py + random(-spread,spread);
-              const r = .5 + Math.pow(Math.random(),5)*random(2,12);
-              pen.globalAlpha = random(.14,.68);
-              pen.fillStyle = pigment;
-              pen.beginPath();
-              pen.ellipse(sx,sy,r,r*random(.5,1),angle,0,2*Math.PI);
-              pen.fill();
-            }
+      // 用低频水渍叠加细密纸纹。每个尺度的平滑随机场只在制纸、制墨时计算。
+      function grain(field, w, span, weight) {
+        const m = Math.ceil(w/span) + 1;
+        const grid = Float32Array.from({length:m*m}, () => random(-weight, weight));
+        for (let y = 0; y < w; y++) {
+          const row = Math.floor(y/span)*m, fy = (y%span)/span;
+          for (let x = 0; x < w; x++) {
+            const i = row + Math.floor(x/span), fx = (x%span)/span;
+            const a = grid[i] + (grid[i+1]-grid[i])*fx;
+            const b = grid[i+m] + (grid[i+m+1]-grid[i+m])*fx;
+            field[y*w+x] += a + (b-a)*fy;
           }
         }
-        // 让颗粒和边缘的留白也保持镜像对称。
-        pen.setTransform(1,0,0,1,0,0);
-        const pixels = pen.getImageData(0,0,420,840);
-        const data = pixels.data;
-        for (let i = 3; i < data.length; i += 4) {
-          if (!data[i]) continue;
-          const p = (i - 3) / 4;
-          const radius = Math.hypot(p % 420, Math.floor(p / 420) - 420);
-          data[i] *= random(.86,1.1) * Math.min(1, Math.max(0,(398 - radius) / 58));
+      }
+      function makePaper() {
+        const sheet = surface();
+        const ctx = sheet.getContext('2d');
+        // 纸浆有细碎的冷暖起伏，纤维顺着纸张的方向沉下去。
+        const wash = surface(296), pen = wash.getContext('2d');
+        const field = new Float32Array(wash.width**2);
+        grain(field, wash.width, 64, 3);
+        grain(field, wash.width, 5, 2);
+        const pixels = pen.createImageData(wash.width,wash.height);
+        for (let i=0; i<field.length; i++) {
+          const light = field[i] + random(-4,4);
+          pixels.data.set([251+light,248+light,240+light,255], i*4);
         }
         pen.putImageData(pixels,0,0);
-        ctx.translate(420,0);
-        ctx.drawImage(half,0,0);
+        ctx.drawImage(wash,0,0,size,size);
+        for (let i=0; i<24; i++) {
+          ctx.strokeStyle = i%3 ? '#9e795212' : '#ffffffb0';
+          ctx.lineWidth = random(.5,2.4);
+          ctx.beginPath();
+          for (let j=0; j<700; j++) {
+            const x = Math.random()*middle, y = Math.random()*size;
+            ctx.moveTo(x,y);
+            ctx.lineTo(x+random(1,12),y+random(-5,5));
+          }
+          ctx.stroke();
+        }
+        ctx.translate(size,0);
         ctx.scale(-1,1);
-        ctx.drawImage(half,0,0);
-        return paper;
+        ctx.drawImage(sheet,0,0,middle,size,0,0,middle,size);
+        return sheet;
+      }
+      function rgb(hex) {
+        return [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+      }
+      // 水和颜料的边缘分开推进。水痕与色素沉积共用带分叉的毛边，再补少量飞溅。
+      function makeStamp(ink) {
+        const w = 320, stamp = surface(w), pen = stamp.getContext('2d');
+        const texture = new Float32Array(w*w), pool = new Float32Array(w*w);
+        for (const [span,amount] of [[61,.28],[29,.16],[14,.08],[6,.05],[3,.025]]) {
+          grain(texture,w,span,amount);
+          grain(pool,w,span,amount);
+        }
+        const image = pen.createImageData(w,w);
+        const light = rgb(ink.light), deep = rgb(ink.deep);
+        for (let i = 0; i < texture.length; i++) {
+          const x = i%w - w/2, y = Math.floor(i/w) - w/2;
+          const distance = Math.sqrt(x*x + y*y)/100 + texture[i];
+          if (distance > 1.25) continue;
+          const core = distance + pool[i]*1.4;
+          const edge = Math.max(0,1 - Math.abs(distance-1)*42);
+          const bleed = Math.max(0,Math.min(1,(1.22-distance)*4));
+          const depth = Math.max(0,Math.min(1,.93-core*.8 + edge*.35));
+          for (let k = 0; k < 3; k++) image.data[i*4+k] = light[k] + (deep[k]-light[k])*depth;
+          image.data[i*4+3] = (78 + depth*135 + edge*60 + random(-22,21))*bleed;
+        }
+        pen.putImageData(image,0,0);
+        for (let i = 0; i < 66; i++) {
+          const theta = Math.random()*2*Math.PI, r = random(88,152);
+          const dot = .35 + Math.random()**6 * 5.5;
+          pen.beginPath();
+          pen.ellipse(w/2+r*Math.cos(theta),w/2+r*Math.sin(theta),dot,dot*random(.54,1.1),theta,0,Math.PI*2);
+          pen.fillStyle = ink.color;
+          pen.globalAlpha = random(.2,.74);
+          pen.fill();
+        }
+        return stamp;
+      }
+      const paper = makePaper(), wet = surface(), wetPen = wet.getContext('2d');
+      const paint = byId('paint'), ctx = paint.getContext('2d');
+      const drops = [], lines = [];
+      let activeInk, subject, down, turns, phase, drawing, baked, frame;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function deposit(pen, drop, progress = 1) {
+        const {x,y,rx,ry,angle,stamp} = drop;
+        const spread = 1 - .7*(1-progress)**3;
+        pen.save();
+        pen.translate(x,y);
+        pen.rotate(angle);
+        pen.scale(rx/100 * spread, ry/100 * spread);
+        pen.globalAlpha = .6 + .4*progress;
+        pen.globalCompositeOperation = 'multiply';
+        pen.drawImage(stamp,-stamp.width/2,-stamp.height/2);
+        pen.restore();
+      }
+      function pressRadius(ms) { return 83 + 172*(1 - Math.exp(-ms/540)); }
+      function makeDrop(x, y, rx, ry, angle, ink, delay = 0) {
+        if (ink.stamps.length === 1) ink.stamps.push(makeStamp(ink));
+        return {x,y,rx,ry,angle,ink,stamp:pick(ink.stamps),start:performance.now()+delay};
+      }
+      function settle() {
+        while (baked < drops.length) deposit(wetPen,drops[baked++]);
+      }
+      function sheetFace(ink) {
+        ctx.drawImage(paper,0,0);
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(ink,0,0);
+        ctx.restore();
+      }
+      function crease() {
+        const g = ctx.createLinearGradient(middle-22,0,middle+16,0);
+        g.addColorStop(0,'#9c805c00');
+        g.addColorStop(.56,'#95744e18');
+        g.addColorStop(.62,'#ffffffcf');
+        g.addColorStop(1,'#ffffff00');
+        ctx.fillStyle = g;
+        ctx.fillRect(middle-22,0,38,size);
+        ctx.save();
+        ctx.strokeStyle = '#926f5350';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([13,19]);
+        ctx.beginPath();
+        ctx.moveTo(middle,0);
+        ctx.lineTo(middle,size);
+        ctx.stroke();
+        ctx.restore();
+      }
+      function refreshPaper(now) {
+        if (phase !== 'ink') return;
+        while (baked < drops.length && (reduced.matches || now-drops[baked].start >= 720))
+          deposit(wetPen,drops[baked++]);
+        sheetFace(wet);
+        for (let i=baked; i<drops.length; i++) {
+          const d = drops[i];
+          if (now >= d.start) deposit(ctx,d,Math.min(1,(now-d.start)/720));
+        }
+        if (down) {
+          const age = Math.max(0,now-down.start);
+          down.rx = pressRadius(age);
+          down.ry = down.rx * down.ratio;
+          deposit(ctx,down,reduced.matches ? 1 : Math.min(1,age/720));
+        }
+        crease();
+        if (baked < drops.length || (down && now-down.start < 3000))
+          frame = requestAnimationFrame(refreshPaper);
+      }
+      function updateDrops() {
+        cancelAnimationFrame(frame);
+        byId('fold').disabled = byId('undo-drop').disabled = !drops.length;
+        refreshPaper(performance.now());
+      }
+      function scatter() {
+        if (phase !== 'ink' || down) return;
+        const side = pick([1,-1]);
+        const tilt = random(-.85,-.22), shift = random(-54,48);
+        const tint = pick(inks.filter(ink => ink !== activeInk));
+        // 每幅的留白和重心不同。每次都重新取水量、角度、位置和叠色。
+        const seeds = [[
+          [70,525,180,92,-.31,activeInk], [194,390,235,133,tilt,activeInk],
+          [162,710,182,108,-tilt,tint], [20,620,146,61,1.53,activeInk],
+          [342,329,95,59,tilt,tint], [94,830,95,50,.96,activeInk],
+          [293,599,72,44,-tilt,activeInk]
+        ],[
+          [61,340,192,96,1.24,tint], [203,470,182,78,.45,activeInk],
+          [282,608,220,137,1.46,activeInk], [203,777,100,78,tilt,tint],
+          [115,840,156,86,tilt,activeInk], [329,378,66,53,-1.37,tint],
+          [48,500,50,48,0,activeInk]
+        ],[
+          [46,703,252,108,1.25,activeInk], [104,335,153,110,-.93,activeInk],
+          [211,543,225,122,-.26,tint], [313,683,156,78,.64,activeInk],
+          [371,412,133,53,-1.18,activeInk], [128,620,73,152,tilt,activeInk],
+          [67,957,61,40,0,tint]
+        ],[
+          [197,361,203,94,-1.19,activeInk], [243,611,226,88,.4,tint],
+          [91,576,111,121,-.6,activeInk], [266,803,154,88,tilt,activeInk],
+          [330,559,73,86,1.1,activeInk], [29,413,44,69,0,tint],
+          [130,933,123,47,tilt,activeInk]
+        ]][answers.length];
+        seeds.forEach(([x,y,rx,ry,angle,ink],i) => {
+          drops.push(makeDrop(middle+side*(x+random(-35,37)),y+shift+random(-50,50),
+            rx*random(.8,1.12),ry*random(.68,1.2),side*(angle+random(-.42,.42)),ink,i*64));
+        });
+        updateDrops();
       }
 
       // 只保留命中的意象和选项，原句不进入明信片或模型请求。
@@ -313,7 +434,7 @@
           care:'今天若有一件一直想做的小事，可以只迈出第一步，再看看自己的感受。',
           quote:'力气怎么用，可以由我来选。' },
         { name:'有点乱', word:'梳理', tint:'暮云紫', color:'#9480ac',
-          read:'几种颜色叠在一起，很难看清哪一笔在先。很多事同时涌过来时，心里也会这样。',
+          read:'墨色深浅交叠，有时很难看清哪一笔在先。很多事同时涌过来时，心里也会这样。',
           care:'试着在纸上只写一件最牵挂的事。其余的，等这一件有了位置再说。',
           quote:'一次只理一根线，也很好。' },
         { name:'被点亮', word:'初光', tint:'晨曦金', color:'#c99646',
@@ -322,39 +443,30 @@
           quote:'遇见喜欢的小事，我可以多停一会儿。' }
       ];
 
-      function localReading(answers) {
-        const count = answer => answers.filter(a => a.feeling === answer.feeling).length;
-        // 同频时优先采用最近的、有明确意象的回答。
-        const rank = a => count(a) * 2 + (a.image === images[images.length - 1] ? 0 : 1);
-        const focus = answers.reduce((a,b) => rank(a) > rank(b) ? a : b);
-        const { image, feeling } = focus;
-        const n = count(focus);
-        const contrast = answers.find(a => a.feeling !== feeling);
-        const trace = n === 1
-          ? '四次停留，有四种不同的感受。其中有一刻，你选了「' + feeling.name + '」。'
-          : '四张画里，你有' + '零一两三四'[n] + '次选了「' + feeling.name + '」。';
-        const space = contrast ? '「' + contrast.feeling.name + '」也曾出现过。两种感受可以一起留在这里。' : '';
-        return {
-          title: image[1] + ' · ' + feeling.word,
-          subtitle: '情绪底色 · ' + feeling.tint,
-          accent: feeling.color,
-          paragraphs: [
-            '读到你对第' + '一二三四'[answers.indexOf(focus)] + '幅画的联想，我想到了「' + image[1] + '」。' + image[2],
-            trace + feeling.read,
-            space + feeling.care
-          ],
-          quote: feeling.quote
-        };
-      }
-
-      const form = byId('ink-form');
-      const input = byId('impression');
-      const next = byId('ink-next');
-      const paint = byId('paint');
-      const result = byId('ink-result');
-      const error = byId('ink-error');
+      const form = byId('ink-form'), input = byId('impression'), next = byId('ink-next');
+      const result = byId('ink-result'), undo = byId('undo-gold');
+      const prompt = byId('prompt'), dropPrompt = prompt.textContent, dropLabel = paint.getAttribute('aria-label');
       const answers = [];
-      let shapes, colors, canvas, turns, selected, postcard;
+      let selected, postcard;
+      const swatches = inks.map(ink => {
+        ink.stamps = [makeStamp(ink)];
+        const well = document.createElement('button');
+        well.type = 'button';
+        well.className = 'well';
+        const sample = surface(96);
+        sample.setAttribute('aria-hidden','true');
+        sample.getContext('2d').drawImage(ink.stamps[0],-9,-9,114,114);
+        well.append(sample,ink.name);
+        well.addEventListener('click', () => chooseInk(ink));
+        byId('inks').append(well);
+        return well;
+      });
+      function chooseInk(ink) {
+        activeInk = ink;
+        form.style.setProperty('--ink-color',ink.color);
+        form.style.setProperty('--ink-wash',ink.color+'12');
+        swatches.forEach((el,i) => el.setAttribute('aria-pressed',String(inks[i] === ink)));
+      }
       const choices = feelings.map(feeling => {
         const choice = document.createElement('button');
         choice.type = 'button';
@@ -362,68 +474,320 @@
         choice.textContent = feeling.name;
         choice.addEventListener('click', () => {
           if (checkSafetyCrisis(feeling.name)) return;
-          selected = feeling;
-          choices.forEach(btn => btn.setAttribute('aria-pressed',String(btn === choice)));
-          error.textContent = '';
+          selected = feeling === selected ? null : feeling;
+          choices.forEach(btn => btn.setAttribute('aria-pressed',String(!!selected && btn === choice)));
         });
         byId('feelings').append(choice);
         return choice;
       });
 
-      function nextRound() {
-        selected = null;
-        turns = 0;
-        input.value = '';
-        error.textContent = '';
-        choices.forEach(btn => btn.setAttribute('aria-pressed','false'));
-        next.textContent = answers.length === 3 ? '生成我的明信片' : '下一张墨迹';
-        byId('round').textContent = '0' + (answers.length+1);
-        const shape = shapes.splice(Math.floor(Math.random()*shapes.length),1)[0];
-        const palette = colors.splice(Math.floor(Math.random()*colors.length),1)[0];
-        if (canvas) canvas.remove();
-        canvas = makeInk(palette,shape);
-        paint.prepend(canvas);
+      // 以各色墨滴的椭圆面积之和估计主色。每天只记最后一幅的主色。
+      function rememberColor() {
+        const areas = inks.map(ink => drops.reduce((a,d) => a + (d.ink === ink ? d.rx*d.ry : 0),0));
+        subject = inks[areas.indexOf(Math.max(...areas))];
+        const today = new Date();
+        const day = [today.getFullYear(),today.getMonth()+1,today.getDate()].join('-');
+        const key = 'xje.ink.days.v1';
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || '{}');
+          const days = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+          days[day] = subject.color;
+          localStorage.setItem(key,JSON.stringify(days));
+        } catch { showToast('本次墨色无法记在本机，画面仍可存为明信片'); }
+      }
+      function setGold(enabled) {
+        drawing = enabled;
+        byId('gold').setAttribute('aria-pressed',String(drawing));
+        byId('gold-tip').textContent = drawing ? '用细金线描出你看见的轮廓' : '轻点旋转，沿轮廓画金线';
+        paint.style.cursor = drawing ? 'crosshair' : 'pointer';
+        paint.setAttribute('aria-label',drawing ? '用手指描出金线，空格键旋转画面' : '轻点或按空格键旋转画面，拖动勾勒金线');
+      }
+      function reveal() {
+        phase = 'outline';
+        byId('drop-tools').hidden = byId('undo-drop').hidden = true;
+        byId('outline-tools').hidden = byId('gold-tip').hidden = false;
+        prompt.textContent = '旋转一下，还能找到第二种意象吗？';
+        setGold(false);
+        renderArt();
+        rememberColor();
       }
 
+      // 折痕是纸页的转轴。翻过 90° 才看到纸背，压合后再揭开已拓印的画面。
+      function fold(toRight = false) {
+        if (phase !== 'ink' || !drops.length || down) return;
+        phase = 'folding';
+        cancelAnimationFrame(frame);
+        byId('undo-drop').disabled = byId('fold').disabled = byId('scatter').disabled = true;
+        prompt.textContent = '轻轻压一压，让两边的墨色相遇。';
+        settle();
+        sheetFace(wet);
+        const before = surface();
+        before.getContext('2d').drawImage(paint,0,0);
+        // 纸面任意一侧都可以滴墨，两侧重叠时也保持逐像素镜像。
+        ctx.save();
+        ctx.scale(-1,1);
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(wet,-size,0);
+        ctx.restore();
+        wetPen.drawImage(paint,0,0);
+        wetPen.save();
+        wetPen.translate(size,0);
+        wetPen.scale(-1,1);
+        wetPen.drawImage(paint,0,0,middle,size,0,0,middle,size);
+        wetPen.restore();
+        const start = performance.now();
+        function turn(now) {
+          const t = Math.max(0,now-start)/1250;
+          if (t >= 1 || reduced.matches) return reveal();
+          const a = Math.min(1,Math.min(t,1-t)/.43);
+          const ratio = Math.cos(Math.PI * a), lift = Math.sin(Math.PI * a);
+          const face = t < .5 ? before : wet;
+          ctx.save();
+          ctx.fillStyle = '#f1ece2';
+          ctx.fillRect(0,0,size,size);
+          ctx.translate(middle,middle);
+          const fixedX = toRight ? middle : 0, flapX = middle-fixedX;
+          ctx.drawImage(face,fixedX,0,middle,size,fixedX-middle,-middle,middle,size);
+          if (Math.abs(ratio) > .001) {
+            ctx.scale(ratio,1+.05*lift);
+            ctx.shadowColor = '#71503540';
+            ctx.shadowBlur = 36 * lift;
+            ctx.shadowOffsetX = (toRight ? 26 : -26) * lift;
+            ctx.drawImage(ratio < 0 ? paper : face,flapX,0,middle,size,flapX-middle,-middle,middle,size);
+            ctx.shadowColor = 'transparent';
+            const g = ctx.createLinearGradient(0,0,toRight ? -middle : middle,0);
+            g.addColorStop(0,'rgba(103,78,53,'+(.32*lift)+')');
+            g.addColorStop(1,'rgba(255,255,255,'+(.55*lift)+')');
+            ctx.fillStyle = g;
+            ctx.fillRect(flapX-middle,-middle,middle,size);
+          }
+          ctx.restore();
+          frame = requestAnimationFrame(turn);
+        }
+        turn(start);
+      }
+
+      function goldLine(points, gold) {
+        const first = points[0];
+        ctx.beginPath();
+        ctx.moveTo(first.x,first.y);
+        let prev = first;
+        for (let i=1; i<points.length; i++) {
+          const p = points[i];
+          ctx.quadraticCurveTo(prev.x,prev.y,(prev.x+p.x)/2,(prev.y+p.y)/2);
+          prev = p;
+        }
+        ctx.lineTo(prev.x+.01,prev.y);
+        ctx.strokeStyle = '#81521fb3';
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 4.9;
+        ctx.stroke();
+      }
+      // 金线始终保存在未旋转的纸面坐标，旋转时和墨迹一起转，导出时直接使用同一张画。
+      function renderArt(angle = turns * Math.PI / 2) {
+        ctx.save();
+        ctx.fillStyle = '#f6f1e8';
+        ctx.fillRect(0,0,size,size);
+        ctx.translate(middle,middle);
+        const fit = 1/(Math.abs(Math.cos(angle))+Math.abs(Math.sin(angle)));
+        ctx.scale(fit,fit);
+        ctx.rotate(angle);
+        ctx.translate(-middle,-middle);
+        ctx.drawImage(wet,0,0);
+        const gold = ctx.createLinearGradient(0,0,size,size*.3);
+        ['#c08a3a','#fde3a4','#d7a552','#fff0b3','#c48b31'].forEach((c,i) => gold.addColorStop(i/4,c));
+        ctx.lineCap = ctx.lineJoin = 'round';
+        for (const line of lines) goldLine(line,gold);
+        if (down && drawing) goldLine(down.points,gold);
+        ctx.restore();
+      }
+      function rotate() {
+        if (phase !== 'outline' || down) return;
+        cancelAnimationFrame(frame);
+        const start = performance.now();
+        turns = (turns+1)%4;
+        function spin(now) {
+          const t = Math.max(0,now-start)/440;
+          if (t >= 1 || reduced.matches) return renderArt();
+          renderArt((turns-(1-t)**3)*Math.PI/2);
+          frame = requestAnimationFrame(spin);
+        }
+        spin(start);
+      }
+      function point(event) {
+        const r = paint.getBoundingClientRect();
+        let x = (event.clientX-r.left)*size/r.width, y = (event.clientY-r.top)*size/r.height;
+        for (let i=0; i<turns; i++) [x,y] = [y,size-x];
+        return {x,y};
+      }
+      paint.addEventListener('pointerdown', e => {
+        if (down || !e.isPrimary || e.button !== 0 || !['ink','outline'].includes(phase)) return;
+        const p = point(e);
+        paint.setPointerCapture(e.pointerId);
+        if (phase === 'ink') {
+          down = makeDrop(p.x,p.y,0,0,random(-Math.PI,Math.PI),activeInk);
+          down.ratio = random(.72,1.07);
+        } else {
+          down = {points:[p]};
+        }
+        down.id = e.pointerId;
+        cancelAnimationFrame(frame);
+        if (phase === 'ink') refreshPaper(performance.now());
+        else renderArt();
+      });
+      paint.addEventListener('pointermove', e => {
+        if (e.pointerId !== down?.id || phase !== 'outline') return;
+        const p = point(e), last = down.points[down.points.length-1];
+        if (Math.hypot(p.x-last.x,p.y-last.y) < (drawing ? 2 : 18)) return;
+        if (!drawing) setGold(true);
+        down.points.push(p);
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => renderArt());
+      });
+      function finish(e) {
+        if (!down || (e.type !== 'blur' && e.pointerId !== down.id)) return;
+        const gesture = down;
+        down = null;
+        cancelAnimationFrame(frame);
+        if (phase === 'ink') {
+          if (e.type === 'pointerup') {
+            const p = point(e), dx = Math.abs(p.x-gesture.x);
+            if (drops.length && dx > size*.14 && dx > Math.abs(p.y-gesture.y)*1.2) return fold(p.x > gesture.x);
+            gesture.rx = pressRadius(performance.now()-gesture.start);
+            gesture.ry = gesture.rx*gesture.ratio;
+            drops.push(gesture);
+          }
+          updateDrops();
+        } else {
+          if (e.type === 'pointerup') {
+            const p = point(e), start = gesture.points[0];
+            if (!drawing && Math.hypot(p.x-start.x,p.y-start.y) < 18) return rotate();
+            if (!drawing) setGold(true);
+            lines.push([...gesture.points,p]);
+          }
+          renderArt();
+          undo.disabled = !lines.length;
+        }
+      }
+      ['pointerup','pointercancel','lostpointercapture'].forEach(name => paint.addEventListener(name,finish));
+      window.addEventListener('blur',finish);
+      paint.addEventListener('contextmenu', e => e.preventDefault());
+      paint.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (e.repeat) return;
+        if (phase === 'ink') e.key === 'Enter' && drops.length ? fold() : scatter();
+        else rotate();
+      });
+      byId('scatter').addEventListener('click',scatter);
+      byId('fold').addEventListener('click',() => fold());
+      byId('undo-drop').addEventListener('click', () => {
+        if (phase !== 'ink' || down) return;
+        drops.pop();
+        if (drops.length < baked) {
+          wetPen.clearRect(0,0,size,size);
+          baked = 0;
+          settle();
+        }
+        updateDrops();
+      });
+      byId('rotate').addEventListener('click',rotate);
+      byId('gold').addEventListener('click', () => { if (phase === 'outline' && !down) setGold(!drawing); });
+      undo.addEventListener('click', () => {
+        if (phase !== 'outline' || down) return;
+        cancelAnimationFrame(frame);
+        lines.pop();
+        undo.disabled = !lines.length;
+        renderArt();
+      });
+
+      function localReading(answers) {
+        // 没有填写的部分保持空白，不能把未选择的感受写成用户的答案。
+        const marked = answers.filter(a => a.feeling);
+        const count = a => marked.filter(b => b.feeling === a.feeling).length;
+        const rank = a => count(a)*2 + (a.image && a.image[1] !== '留白' ? 1 : 0);
+        const focus = marked.reduce((a,b) => !a || rank(b) >= rank(a) ? b : a, null);
+        const pictured = focus?.image ? focus : answers.slice().reverse().find(a => a.image);
+        const image = pictured?.image, feeling = focus?.feeling;
+        const n = focus && count(focus);
+        const contrast = marked.find(a => a.feeling !== feeling);
+        const intro = image
+          ? '读到你对第' + '一二三四'[answers.indexOf(pictured)] + '幅画的联想，我想到了「' + image[1] + '」。' + image[2]
+          : '纸折过去，再展开，一滴墨就有了另一半。再看一眼这四幅画，目光最想在哪一幅上停留？';
+        const trace = n === 1 ? '有一刻，你选了「' + feeling.name + '」。'
+          : n ? '四张画里，你有' + '零一两三四'[n] + '次选了「' + feeling.name + '」。' : '';
+        const space = contrast ? '「' + contrast.feeling.name + '」也曾出现过。两种感受可以一起留在这里。' : '';
+        return {
+          title: (image?.[1] || '墨色') + ' · ' + (feeling?.word || (image ? '初见' : '留白')),
+          subtitle: feeling ? '情绪底色 · ' + feeling.tint : '今日墨色 · ' + subject.name,
+          accent: feeling?.color || subject.color,
+          paragraphs: [
+            intro,
+            feeling ? trace + feeling.read : '有的轮廓一眼就能看清，有的要等一等。还叫不出名字的感受，也可以先留在纸上。',
+            feeling ? space + feeling.care : '如果愿意，挑一块喜欢的颜色。在今天余下的时间里，看看它还会出现在哪里。'
+          ],
+          quote: feeling?.quote || '不用急着替每种感受起名字。'
+        };
+      }
+
+      function nextRound() {
+        cancelAnimationFrame(frame);
+        phase = 'ink';
+        turns = baked = lines.length = drops.length = 0;
+        selected = down = null;
+        input.value = '';
+        choices.forEach(btn => btn.setAttribute('aria-pressed','false'));
+        byId('outline-tools').hidden = byId('gold-tip').hidden = true;
+        byId('drop-tools').hidden = byId('undo-drop').hidden = byId('scatter').disabled = false;
+        undo.disabled = true;
+        next.textContent = answers.length === 3 ? '生成我的潜意识明信片' : '继续心象之旅 · 画第'+'一二三四'[answers.length+1]+'幅';
+        byId('round').textContent = '0' + (answers.length+1);
+        prompt.textContent = dropPrompt;
+        paint.setAttribute('aria-label',dropLabel);
+        paint.style.cursor = 'crosshair';
+        wetPen.clearRect(0,0,size,size);
+        chooseInk(inks[answers.length]);
+        updateDrops();
+      }
       function start() {
-        shapes = [0,1,2,3];
-        colors = palettes.slice();
         answers.length = 0;
         postcard = null;
         result.hidden = true;
         form.hidden = false;
         nextRound();
       }
-
-      paint.addEventListener('click', () => {
-        turns++;
-        canvas.style.transform = 'rotate(' + (turns*90) + 'deg)';
-      });
-      input.addEventListener('input', () => { error.textContent = ''; });
       byId('replay').addEventListener('click', () => {
         start();
         window.scrollTo(0,0);
       });
+      byId('single').addEventListener('click', () => {
+        if (phase !== 'outline' || down || checkSafetyCrisis(input.value)) return;
+        cancelAnimationFrame(frame);
+        renderArt();
+        exportHealingCard({
+          kicker:'今日心象', title:'墨迹心象', subtitle:new Date().toLocaleDateString('zh-CN')+' · '+subject.name,
+          accent:subject.color, artHeight:592, art:(pen,x,y,w,h) => pen.drawImage(paint,x,y,w,h),
+          quote:'有些感受，留在颜色里就好。', filename:'心尖儿-我的墨迹'
+        });
+      });
 
-      // 复用每轮的原画与旋转角度，让屏幕和导出的明信片上留下相同的四张画。
+      // 四幅缩略图已包含各自的旋转和金线，分辨率覆盖高清分享卡。
       function drawAlbum(ctx,x,y,w,h) {
-        const side = Math.min(w / 4, h) - 6;
-        answers.forEach(({canvas,turns},i) => {
-          ctx.save();
-          ctx.translate(x + (i+.5)*w/4,y + h/2);
-          ctx.rotate((turns%4) * Math.PI/2);
-          ctx.fillStyle = '#fffefa';
-          ctx.fillRect(-side/2,-side/2,side,side);
+        const side = Math.min(w / 4,h) - 6;
+        answers.forEach(({canvas},i) => {
+          const left = x+(i+.5)*w/4-side/2, top = y+(h-side)/2;
+          ctx.drawImage(canvas,left,top,side,side);
           ctx.strokeStyle = '#dfd9ce';
-          ctx.lineWidth = 1.3;
-          ctx.strokeRect(-side/2,-side/2,side,side);
-          ctx.drawImage(canvas,-side/2,-side/2,side,side);
-          ctx.restore();
+          ctx.lineWidth = 1;
+          ctx.strokeRect(left,top,side,side);
         });
       }
 
       function showCard() {
         const { title, subtitle, accent, paragraphs, quote } = postcard;
+        prompt.textContent = '这四幅画，留给今天的你。';
         byId('ink-date').textContent = new Date().toLocaleDateString('zh-CN');
         byId('keyword').textContent = title;
         byId('base').textContent = subtitle;
@@ -449,42 +813,42 @@
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (next.disabled || answers.length === 4) return;
+        if (phase !== 'outline' || down || answers.length === 4) return;
         const text = input.value.trim();
         if (checkSafetyCrisis(text)) return;
-        if (!text || !selected) {
-          error.textContent = !text ? '先写下第一眼看到的形状。看不清也可以这样写。' : '选一个最接近此刻的感受吧。';
-          (!text ? input : choices[0]).focus();
-          return;
-        }
-        const image = images.find(item => item[0].test(text));
-        answers.push({image,feeling:selected,canvas,turns});
+        const image = text ? images.find(item => item[0].test(text)) : null;
+        cancelAnimationFrame(frame);
+        renderArt();
+        const canvas = surface(296);
+        canvas.getContext('2d').drawImage(paint,0,0,296,296);
+        answers.push({image,feeling:selected,canvas});
         if (answers.length < 4) {
           nextRound();
           paint.focus({preventScroll:true});
           window.scrollTo(0,0);
           return;
         }
-        next.disabled = paint.disabled = input.disabled = true;
-        choices.forEach(btn => { btn.disabled = true; });
+        phase = 'reading';
+        byId('reflection').disabled = byId('single').disabled = true;
         next.textContent = '正在写明信片…';
         const local = localReading(answers);
         const prompt = '你在为看过四幅墨迹的人写一张中文明信片。将意象和感受当作联想线索，不做测评、读心、诊断或性格归因。' +
-          '只返回 JSON，格式为 {"paragraphs":["","",""],"quote":""}。三段各 35–65 字，依次轻轻回应一个意象、' +
-          '照顾几次感受的变化或重复、给出具体且可选择的一件小事。最后写一句 24 字内带走的话，不说教。';
-        const clues = answers.map(a => ({意象:a.image[1], 感受:a.feeling.name}));
+          '空缺表示未填写，不推断未表达的感受。只返回 JSON，格式为 {"paragraphs":["","",""],"quote":""}。' +
+          '三段各 35–65 字，依次回应眼前的线索、邀请觉察、给出具体且可选择的一件小事。最后写一句 24 字内带走的话，不说教。';
+        const clues = answers.map(a => ({意象:a.image?.[1], 感受:a.feeling?.name}));
         const valid = (s,max) => typeof s === 'string' && s.trim().length > 0 && s.length <= max && !/[\r\n<>]/.test(s);
-        const response = await askHealingJSON(prompt, JSON.stringify(clues), () => local,
+        const response = clues.some(a => a.意象 || a.感受) ? await askHealingJSON(prompt, JSON.stringify(clues), () => local,
           obj => !!obj && Array.isArray(obj.paragraphs) && obj.paragraphs.length === 3 &&
-            obj.paragraphs.every(s => valid(s,75)) && valid(obj.quote,32));
-        next.disabled = paint.disabled = input.disabled = false;
-        choices.forEach(btn => { btn.disabled = false; });
+            obj.paragraphs.every(s => valid(s,75)) && valid(obj.quote,32)) : local;
+        byId('reflection').disabled = byId('single').disabled = false;
         if (!response) {
           answers.pop();
-          next.textContent = '生成我的明信片';
+          phase = 'outline';
+          next.textContent = '生成我的潜意识明信片';
           return;
         }
         input.value = '';
+        phase = 'card';
         postcard = {...local, paragraphs:response.paragraphs, quote:response.quote};
         showCard();
       });
